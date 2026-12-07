@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import SQLite3
 @testable import Casita
 
 @Suite("SQLiteDatabase") @MainActor struct SQLiteDatabaseTests {
@@ -7,6 +8,14 @@ import Foundation
         URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("sqltest-\(UUID().uuidString).sqlite")
     }
+
+#if os(iOS)
+    @Test("open flags pin first-unlock protection")
+    func openFlagsPinProtection() {
+        #expect(SQLiteDatabase.openFlags & SQLITE_OPEN_FILEPROTECTION_MASK
+                == SQLITE_OPEN_FILEPROTECTION_COMPLETEUNTILFIRSTUSERAUTHENTICATION)
+    }
+#endif
 
     @Test("exec + query round-trips a row")
     func roundTrip() async throws {

@@ -90,13 +90,36 @@ actor SQLiteDatabase {
 
     private let conn: Connection
 
+    /// Lock-screen intents must reach the database before first unlock of a
+    /// restarted-then-unlocked-once device, so `.complete` is never acceptable.
+    nonisolated static let openFlags: Int32 = {
+        let base = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
+        #if os(iOS)
+        return base | SQLITE_OPEN_FILEPROTECTION_COMPLETEUNTILFIRSTUSERAUTHENTICATION
+        #else
+        return base
+        #endif
+    }()
+
+    /// Re-pins files created before the open flag was set, plus the WAL/SHM siblings.
+    nonisolated static func pinFileProtection(at url: URL) {
+        #if os(iOS)
+        let fm = FileManager.default
+        for path in [url.path, url.path + "-wal", url.path + "-shm"] where fm.fileExists(atPath: path) {
+            try? fm.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                                  ofItemAtPath: path)
+        }
+        #endif
+    }
+
     init(url: URL) throws {
         var handle: OpaquePointer?
-        let rc = sqlite3_open(url.path, &handle)
+        let rc = sqlite3_open_v2(url.path, &handle, Self.openFlags, nil)
         guard rc == SQLITE_OK, let handle else { throw SQLiteError.open(rc) }
         sqlite3_exec(handle, "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;", nil, nil, nil)
         sqlite3_busy_timeout(handle, 5000)
         conn = Connection(handle)
+        Self.pinFileProtection(at: url)
     }
 
     func execute(_ sql: String, _ params: [SQLBindable?] = []) throws {
