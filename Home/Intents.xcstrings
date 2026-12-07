@@ -1,0 +1,182 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Product": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Producto"
+          }
+        }
+      }
+    },
+    "Create “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear «%@»"
+          }
+        }
+      }
+    },
+    "Add to Shopping List": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a la compra"
+          }
+        }
+      }
+    },
+    "Adds a product to the shopping list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un producto a la lista de la compra."
+          }
+        }
+      }
+    },
+    "What should I add to the shopping list?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué añado a la compra?"
+          }
+        }
+      }
+    },
+    "Added %@ to the shopping list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He añadido %@ a la compra."
+          }
+        }
+      }
+    },
+    "%@ was already on the shopping list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ya estaba en la compra."
+          }
+        }
+      }
+    },
+    "Created %@ and added it to the shopping list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He creado %@ y lo he añadido a la compra."
+          }
+        }
+      }
+    },
+    "Read Shopping List": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer la compra"
+          }
+        }
+      }
+    },
+    "Reads what is on the shopping list.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee lo que hay en la lista de la compra."
+          }
+        }
+      }
+    },
+    "The shopping list is empty.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista de la compra está vacía."
+          }
+        }
+      }
+    },
+    "On the shopping list: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la compra hay: %@."
+          }
+        }
+      }
+    },
+    "%lld more": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld más"
+          }
+        }
+      }
+    },
+    "At %@: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En %@: %@."
+          }
+        }
+      }
+    },
+    "No supermarket: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin súper: %@."
+          }
+        }
+      }
+    },
+    "I couldn't open Casita's data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No he podido abrir los datos de Casita."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
