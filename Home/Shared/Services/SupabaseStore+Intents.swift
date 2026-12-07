@@ -7,7 +7,7 @@ extension SupabaseStore {
     func pushPending(timeout: Duration) async {
         guard let sync = _sync else { return }
         let (done, signal) = AsyncStream<Void>.makeStream()
-        let push = Task {
+        Task {
             try? await sync.push()
             signal.finish()
         }
@@ -17,7 +17,6 @@ extension SupabaseStore {
         }
         for await _ in done {}
         timer.cancel()
-        _ = push
     }
 
     /// Local-only product write for App Intents: row + outbox op in one transaction, then memory.

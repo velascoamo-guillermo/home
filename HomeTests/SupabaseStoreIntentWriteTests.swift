@@ -36,9 +36,12 @@ import Supabase
     func savesLocally() async throws {
         let store = await BudgetFixtures.makeStore(syncEnabled: false)
         var milk = StockProduct(name: "Leche", level: .full)
+        milk.updatedAt = .distantPast
         try await store.saveProductLocally(milk)
         milk.needed = true
         try await store.saveProductLocally(milk)
+        let saved = try #require(store.stockProducts.first { $0.id == milk.id })
+        #expect(saved.updatedAt > Date.now.addingTimeInterval(-60))
         #expect(store.stockProducts.filter { $0.id == milk.id }.map(\.needed) == [true])
         #expect(await store.pendingChangeCount() == 1)
     }
