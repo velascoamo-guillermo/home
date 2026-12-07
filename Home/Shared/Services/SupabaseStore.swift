@@ -52,6 +52,10 @@ final class SupabaseStore {
     var seedInFlight = false
     var seedCompleted = false
     private var reconnectTask: Task<Void, Never>?
+    private var localOpen: Task<LocalStore, any Error>?
+    private(set) var localOpenCount = 0
+    private(set) var isHydrated = false
+    var isObservingReconnect: Bool { reconnectTask != nil }
     let reachability = Reachability()
 
     init() {
@@ -101,18 +105,11 @@ final class SupabaseStore {
         isLoading = true
         loadError = nil
         do {
-            if _local == nil {
-                let store = try await LocalStore(url: localURLOverride ?? localURL)
-                if syncEnabled {
-                    _sync = SyncEngine(local: store,
-                                       gateway: gatewayOverride ?? SupabaseGateway(client: client))
-                }
-                _local = store
-                if syncEnabled { startReconnectObserver() }
-            }
+            _ = try await openLocal()
             try await hydrate()
             isLoading = false
             if syncEnabled {
+                if reconnectTask == nil { startReconnectObserver() }
                 await syncAll()
                 try? await hydrate()
                 await seedBudgetIfNeeded()
@@ -122,6 +119,38 @@ final class SupabaseStore {
             loadError = error.localizedDescription
             isLoading = false
         }
+    }
+
+    /// Local-only hydrate for App Intents running in a fresh process: no network,
+    /// no `isLoading`/`loadError`, no reconnect observer (a later `loadAll` starts it).
+    func prepareForIntent() async throws {
+        guard !isHydrated else { return }
+        _ = try await openLocal()
+        try await hydrate()
+    }
+
+    /// Concurrent callers await one task so only one `LocalStore` is created.
+    /// A failed open clears itself so the next call retries.
+    private func openLocal() async throws -> LocalStore {
+        if let localOpen { return try await localOpen.value }
+        if let _local { return _local }
+        let task = Task { @MainActor [self] () throws -> LocalStore in
+            do {
+                let store = try await LocalStore(url: localURLOverride ?? localURL)
+                if syncEnabled {
+                    _sync = SyncEngine(local: store,
+                                       gateway: gatewayOverride ?? SupabaseGateway(client: client))
+                }
+                _local = store
+                localOpenCount += 1
+                return store
+            } catch {
+                localOpen = nil
+                throw error
+            }
+        }
+        localOpen = task
+        return try await task.value
     }
 
     func refreshFromLocal() async {
@@ -163,6 +192,7 @@ final class SupabaseStore {
         budgetIncomes     = try await local.fetchAll(BudgetIncome.self)
         recurringExpenses = try await local.fetchAll(RecurringExpense.self)
         budgetExpenses    = try await local.fetchAll(BudgetExpense.self)
+        isHydrated = true
     }
 
     private func startReconnectObserver() {
