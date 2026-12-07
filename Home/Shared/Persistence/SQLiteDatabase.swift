@@ -1,5 +1,6 @@
 import Foundation
 import SQLite3
+import os
 
 /// A bound SQLite value (the subset we store).
 enum SQLValue: Sendable, Equatable {
@@ -90,8 +91,8 @@ actor SQLiteDatabase {
 
     private let conn: Connection
 
-    /// Lock-screen intents must reach the database before first unlock of a
-    /// restarted-then-unlocked-once device, so `.complete` is never acceptable.
+    /// Lock-screen intents run after the first unlock since boot, so the file must be
+    /// readable then; `.complete` would lock them out whenever the device is locked.
     nonisolated static let openFlags: Int32 = {
         let base = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
         #if os(iOS)
@@ -101,25 +102,44 @@ actor SQLiteDatabase {
         #endif
     }()
 
-    /// Re-pins files created before the open flag was set, plus the WAL/SHM siblings.
-    nonisolated static func pinFileProtection(at url: URL) {
+    private nonisolated static let log = Logger(subsystem: "com.guillermovelasco.managedhome",
+                                                category: "persistence")
+
+    nonisolated static func applyFirstUnlockProtection(to url: URL) throws {
         #if os(iOS)
-        let fm = FileManager.default
-        for path in [url.path, url.path + "-wal", url.path + "-shm"] where fm.fileExists(atPath: path) {
-            try? fm.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
-                                  ofItemAtPath: path)
-        }
+        try FileManager.default.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            ofItemAtPath: url.path)
         #endif
     }
 
+    /// Re-pins files created before the open flag was set, plus the WAL/SHM siblings.
+    /// Failures are logged; opening must never fail because of them.
+    nonisolated static func pinFileProtection(
+        at url: URL,
+        setProtection: (URL) throws -> Void = SQLiteDatabase.applyFirstUnlockProtection(to:)
+    ) {
+        let fm = FileManager.default
+        let candidates = [url, URL(fileURLWithPath: url.path + "-wal"), URL(fileURLWithPath: url.path + "-shm")]
+        for file in candidates where fm.fileExists(atPath: file.path) {
+            do { try setProtection(file) } catch {
+                log.error("pinFileProtection failed for \(file.lastPathComponent, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
     init(url: URL) throws {
+        try self.init(url: url, pinProtection: { Self.pinFileProtection(at: $0) })
+    }
+
+    init(url: URL, pinProtection: @Sendable (URL) -> Void) throws {
         var handle: OpaquePointer?
         let rc = sqlite3_open_v2(url.path, &handle, Self.openFlags, nil)
         guard rc == SQLITE_OK, let handle else { throw SQLiteError.open(rc) }
         sqlite3_exec(handle, "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;", nil, nil, nil)
         sqlite3_busy_timeout(handle, 5000)
         conn = Connection(handle)
-        Self.pinFileProtection(at: url)
+        pinProtection(url)
     }
 
     func execute(_ sql: String, _ params: [SQLBindable?] = []) throws {
