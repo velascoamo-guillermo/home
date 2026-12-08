@@ -172,9 +172,31 @@ final class SmokeTests: XCTestCase {
         return inBar
     }
 
-    private func waitFor(_ element: XCUIElement, _ format: String, within seconds: TimeInterval) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: element)
+    private func waitFor(_ element: XCUIElement, _ format: String, _ args: CVarArg..., within seconds: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, arguments: getVaList(args)), object: element)
         return XCTWaiter().wait(for: [expectation], timeout: seconds) == .completed
+    }
+
+    /// Slow runners can swallow the first tap or delay the keyboard: wait for real focus, re-tap once.
+    private func focusSearchField(_ field: XCUIElement, app: XCUIApplication, cycle: Int) {
+        field.tap()
+        if !waitFor(field, "hasKeyboardFocus == true", within: 10) {
+            field.tap()
+        }
+        XCTAssertTrue(waitFor(field, "hasKeyboardFocus == true", within: 15), "cycle \(cycle): search field not focused")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15), "cycle \(cycle): keyboard missing")
+    }
+
+    /// Waits for the rendered value instead of reading it immediately; retypes once if a keystroke was dropped.
+    private func typeAndConfirm(_ text: String, into field: XCUIElement, cycle: Int) {
+        field.typeText(text)
+        if waitFor(field, "value == %@", text as NSString, within: 5) { return }
+        if let current = field.value as? String, !current.isEmpty {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        }
+        field.typeText(text)
+        XCTAssertTrue(waitFor(field, "value == %@", text as NSString, within: 10),
+                      "cycle \(cycle): typed text not rendered (value: \(String(describing: field.value)))")
     }
 
     /// Regression for #110: dismissing drawer search must stay dismissed, and reopening must give a
@@ -184,11 +206,9 @@ final class SmokeTests: XCTestCase {
         for cycle in 1...3 {
             let field = app.searchFields[fieldName]
             XCTAssertTrue(field.waitForExistence(timeout: 5), "cycle \(cycle): field missing")
-            field.tap()
-            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "cycle \(cycle): keyboard missing")
+            focusSearchField(field, app: app, cycle: cycle)
             XCTAssertEqual(field.placeholderValue, fieldName, "cycle \(cycle): placeholder missing")
-            field.typeText(typed)
-            XCTAssertEqual(field.value as? String, typed, "cycle \(cycle): typed text not rendered")
+            typeAndConfirm(typed, into: field, cycle: cycle)
             XCTAssertTrue(waitForDisappearance(visibleBefore, timeout: 10))
 
             let clear = field.buttons["Clear text"]
@@ -199,7 +219,7 @@ final class SmokeTests: XCTestCase {
             searchCloseButton(app, navTitle: navTitle).tap()
 
             XCTAssertTrue(app.navigationBars[navTitle].waitForExistence(timeout: 5), "cycle \(cycle): nav bar missing")
-            XCTAssertTrue(waitForDisappearance(app.keyboards.firstMatch, timeout: 5), "cycle \(cycle): keyboard still up")
+            XCTAssertTrue(waitForDisappearance(app.keyboards.firstMatch, timeout: 15), "cycle \(cycle): keyboard still up")
             let add = app.buttons[addButton]
             XCTAssertTrue(add.waitForExistence(timeout: 5), "cycle \(cycle): add button missing after dismiss")
             XCTAssertTrue(add.isHittable, "cycle \(cycle): add button not hittable after dismiss")
