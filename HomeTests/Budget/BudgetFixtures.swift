@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 import Supabase
 @testable import Casita
 
@@ -66,10 +67,17 @@ enum BudgetFixtures {
     /// The reconnect observer can win the single-flight sync race against loadAll, so
     /// store-level sync assertions poll briefly instead of assuming loadAll did the pull.
     @MainActor
-    static func waitUntil(timeout: Duration = .seconds(3), _ condition: () -> Bool) async throws {
+    static func waitUntil(
+        timeout: Duration = .seconds(3),
+        sourceLocation: SourceLocation = #_sourceLocation,
+        _ condition: () -> Bool
+    ) async throws {
         let deadline = ContinuousClock.now + timeout
         while !condition(), ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(20))
+        }
+        if !condition() {
+            Issue.record("waitUntil timed out after \(timeout) with the condition still false", sourceLocation: sourceLocation)
         }
     }
 }
