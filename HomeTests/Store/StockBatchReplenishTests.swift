@@ -101,12 +101,10 @@ import SQLite3
         let b = StockProduct(name: "Eggs", level: .low)
         try await store.addProduct(a)
         try await store.addProduct(b)
-        // Let the initial sync passes drain the outbox so the next sync is not skipped as single-flight.
-        for _ in 0..<150 {
-            if try await store._local?.pendingOps().isEmpty == true { break }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        try await Task.sleep(for: .milliseconds(200))
+        // pushPending queues behind any in-flight push (FIFO gate) and then drains what is left,
+        // so once it returns no background push can race or coalesce-delete the replenish ops.
+        await store.pushPending(timeout: .seconds(10))
+        try #require(try await store._local?.pendingOps().isEmpty == true)
         await gateway.arm()
 
         let started = ContinuousClock.now
@@ -115,7 +113,14 @@ import SQLite3
 
         #expect(elapsed < .seconds(2))
         #expect(store.stockProducts.allSatisfy { $0.level == .full })
-        #expect(try await store._local?.pendingOps().count == 2)
+        // Both replenish ops are queued (the push is still sleeping), each carrying the replenished row.
+        let ops = try await store._local?.pendingOps() ?? []
+        #expect(Set(ops.map(\.entityId)) == [a.id, b.id])
+        #expect(ops.count == 2)
+        for op in ops {
+            let row = try JSONDecoder().decode(StockProduct.self, from: op.payload)
+            #expect(row.level == .full && row.needed == false)
+        }
     }
 }
 
