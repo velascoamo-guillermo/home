@@ -7,9 +7,12 @@ import Foundation
     var calls: [String] = []
 }
 
-private extension SupabaseStore {
+@MainActor private extension SupabaseStore {
     var restoredMealIsComplete: Bool {
-        meals.count == 1 && mealProducts.count == 1 && menuEntries.count == 1
+        let mealCount = meals.count
+        let linkCount = mealProducts.count
+        let slotCount = menuEntries.count
+        return mealCount == 1 && linkCount == 1 && slotCount == 1
     }
 }
 
