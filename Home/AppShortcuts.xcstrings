@@ -1,0 +1,66 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Add to the shopping list in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade a la compra en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Add ${product} to the shopping list in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade ${product} a la compra en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Add ${product} in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunta ${product} en ${applicationName}"
+          }
+        }
+      }
+    },
+    "What's on the shopping list in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué hay en la compra en ${applicationName}"
+          }
+        }
+      }
+    },
+    "Read the shopping list in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lee la compra en ${applicationName}"
+          }
+        }
+      }
+    },
+    "What do we need to buy in ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué hay que comprar en ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

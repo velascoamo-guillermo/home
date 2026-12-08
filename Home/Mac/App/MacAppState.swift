@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import AppIntents
 import Observation
 
 /// Owned by `HomeApp` so every window and the Settings scene share one store and one sync engine.
@@ -23,6 +24,7 @@ final class MacAppState {
                 if UITestSupport.isActive, store.stockProducts.isEmpty {
                     await UITestSupport.seed(store)
                 }
+                if !UITestSupport.isActive { CasitaShortcuts.updateAppShortcutParameters() }
             },
             observe: { await feed.observeChanges() },
             refresh: {
@@ -33,6 +35,7 @@ final class MacAppState {
             resign: {
                 guard !UITestSupport.isActive, store.loadError == nil, !store.isLoading else { return }
                 WidgetSnapshotWriter.write(from: store)
+                CasitaShortcuts.updateAppShortcutParameters()
             })
     }
 }

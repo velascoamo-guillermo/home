@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 
 struct ContentView: View {
@@ -35,6 +36,7 @@ struct ContentView: View {
             if UITestSupport.isActive, store.stockProducts.isEmpty {
                 await UITestSupport.seed(store)
             }
+            if !UITestSupport.isActive { CasitaShortcuts.updateAppShortcutParameters() }
         }
         .task { await calendarFeed.observeChanges() }
         .onOpenURL { url in
@@ -50,6 +52,7 @@ struct ContentView: View {
             }
             if new == .background && !UITestSupport.isActive && store.loadError == nil && !store.isLoading {
                 WidgetSnapshotWriter.write(from: store)
+                CasitaShortcuts.updateAppShortcutParameters()
             }
         }
     }
