@@ -20,6 +20,8 @@ actor SlowGateway: RemoteGateway {
     func pull(table: String, since: Date?) async throws -> [Data] { [] }
 }
 
+nonisolated func makeHangingGateway() -> HangingGateway { HangingGateway() }
+
 actor HangingGateway: RemoteGateway {
     private var continuations: [CheckedContinuation<Void, Never>] = []
     private var released = false

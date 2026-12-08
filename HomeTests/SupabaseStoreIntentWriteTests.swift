@@ -15,7 +15,7 @@ import Supabase
     // [RF-4]
     @Test("pushPending returns at the deadline with the change still queued")
     func timesOut() async throws {
-        let gw = HangingGateway()
+        let gw = makeHangingGateway()
         let client = SupabaseClient(
             supabaseURL: URL(string: "http://127.0.0.1")!,
             supabaseKey: "test",
