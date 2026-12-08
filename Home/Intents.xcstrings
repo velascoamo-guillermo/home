@@ -176,6 +176,17 @@
           }
         }
       }
+    },
+    "Casita isn't ready yet. Open the app and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casita aún no está lista. Abre la app y vuelve a intentarlo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

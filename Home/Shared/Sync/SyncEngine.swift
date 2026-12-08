@@ -10,6 +10,8 @@ actor SyncEngine {
     private let local: LocalStore
     private let gateway: any RemoteGateway
     private var isSyncing = false
+    private var isPushing = false
+    private var pushWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// Time the last full pass (push + pull of every `syncedTables` entry) both
     /// completed without error. Nil until then; a partial `sync(tables:)` call, a
@@ -45,8 +47,12 @@ actor SyncEngine {
     }
 
     /// Drain the outbox in order. Each op: push to gateway; on success delete it,
-    /// on failure record the error and continue.
+    /// on failure record the error and continue. Serialized: a caller arriving mid-drain
+    /// waits its turn (FIFO) and then drains whatever is still pending, so two loops never
+    /// interleave or push the same op twice. The actor is reentrant across awaits, hence the explicit gate.
     func push() async throws {
+        await acquirePushGate()
+        defer { releasePushGate() }
         for op in try await local.pendingOps() {
             do {
                 let payload = try normalize(table: op.tableName, payload: op.payload)
@@ -55,6 +61,22 @@ actor SyncEngine {
             } catch {
                 try? await local.recordOpFailure(seq: op.seq, error: error.localizedDescription)
             }
+        }
+    }
+
+    private func acquirePushGate() async {
+        if isPushing {
+            await withCheckedContinuation { pushWaiters.append($0) }
+        } else {
+            isPushing = true
+        }
+    }
+
+    private func releasePushGate() {
+        if pushWaiters.isEmpty {
+            isPushing = false
+        } else {
+            pushWaiters.removeFirst().resume()
         }
     }
 

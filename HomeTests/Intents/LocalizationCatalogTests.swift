@@ -20,6 +20,7 @@ import Testing
         ("At %@: %@.", "En %@: %@."),
         ("No supermarket: %@.", "Sin súper: %@."),
         ("I couldn't open Casita's data.", "No he podido abrir los datos de Casita."),
+        ("Casita isn't ready yet. Open the app and try again.", "Casita aún no está lista. Abre la app y vuelve a intentarlo."),
     ]
 
     @Test func spanishIsAKnownLocalization() {
