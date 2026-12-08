@@ -7,9 +7,16 @@ import Supabase
     @Test("pushPending drains the outbox when the remote answers")
     func drains() async throws {
         let store = await BudgetFixtures.makeStore(syncEnabled: true, gateway: InMemoryRemote())
-        try await store.saveProductLocally(StockProduct(name: "Leche", level: .out, needed: true))
+        // makeStore can return while the reconnect observer's budget seed is still in flight
+        // (loadAll's own seed bails on seedInFlight). That seed enqueues unrelated ops after
+        // pushPending's snapshot, so wait it out and assert on this write's op, not the total.
+        try await BudgetFixtures.waitUntil(timeout: .seconds(10)) { store.seedCompleted }
+        let milk = StockProduct(name: "Leche", level: .out, needed: true)
+        try await store.saveProductLocally(milk)
         await store.pushPending(timeout: .seconds(4))
-        #expect(await store.pendingChangeCount() == 0)
+        let local = try #require(store._local)
+        let stillQueued = try await local.pendingOps().filter { $0.entityId == milk.id }
+        #expect(stillQueued.isEmpty)
     }
 
     // [RF-4]
