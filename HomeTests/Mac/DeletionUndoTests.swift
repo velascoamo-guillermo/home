@@ -156,7 +156,7 @@ private extension SupabaseStore {
         try await store.deleteMeal(meal, undoManager: manager)
         manager.endUndoGrouping()
         manager.undo()
-        try await F.waitUntil { store.meals.count == 1 }
+        try await F.waitUntil { store.meals.count == 1 && store.mealProducts.map(\.productId) == [oldProduct.id] }
 
         var edited = try #require(store.meals.first)
         edited.title = "Rice and lentils"
@@ -164,9 +164,9 @@ private extension SupabaseStore {
         try await store.setMealProducts(for: edited, links: [MealEntry.Link(product: newProduct)])
 
         manager.redo()
-        try await F.waitUntil { store.meals.isEmpty }
+        try await F.waitUntil { store.meals.isEmpty && store.mealProducts.isEmpty }
         manager.undo()
-        try await F.waitUntil { store.meals.count == 1 }
+        try await F.waitUntil { store.meals.count == 1 && store.mealProducts.map(\.productId) == [newProduct.id] }
         #expect(store.meals.first?.title == "Rice and lentils")
         #expect(store.mealProducts.map(\.productId) == [newProduct.id])
         let reloaded = await F.makeStore(url: url)
