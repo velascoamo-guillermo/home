@@ -4,7 +4,7 @@ enum Supermarket: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
-    var displayName: String {
+    nonisolated var displayName: String {
         switch self {
         case .carrefour: "Carrefour"
         case .mercadona: "Mercadona"
