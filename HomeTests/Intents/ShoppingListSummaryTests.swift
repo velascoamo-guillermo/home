@@ -50,4 +50,56 @@ import Foundation
         #expect(summary.names.count == 8)
         #expect(summary.remaining == 1)
     }
+
+    private func inEnglish(_ resource: LocalizedStringResource) -> String {
+        var resource = resource
+        resource.locale = Locale(identifier: "en")
+        return String(localized: resource)
+    }
+
+    private func paths() -> [ShoppingListSummary] {
+        let eleven = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"].map { product($0) }
+        return [
+            ShoppingListSummary(products: []),
+            ShoppingListSummary(products: [product("Pan"), product("Leche"), product("Huevos")]),
+            ShoppingListSummary(products: eleven),
+            ShoppingListSummary(products: [product("Pan", .mercadona), product("Huevos", .carrefour), product("Leche", .mercadona), product("Sal")]),
+        ]
+    }
+
+    @Test func spanishReplyHasNoEnglishWordsWhateverResolvesIt() {
+        for summary in paths() {
+            let dialog = summary.dialog(locale: es)
+            for text in [spanish(dialog), inEnglish(dialog)] {
+                #expect(!text.contains(" and "), "\(text)")
+                #expect(!text.contains(" more"), "\(text)")
+                #expect(!text.contains("On the shopping"), "\(text)")
+                #expect(!text.contains("No supermarket"), "\(text)")
+            }
+        }
+    }
+
+    @Test func englishReplyHasNoSpanishWordsWhateverResolvesIt() {
+        let en = Locale(identifier: "en")
+        for summary in paths() {
+            let dialog = summary.dialog(locale: en)
+            for text in [spanish(dialog), inEnglish(dialog)] {
+                #expect(!text.contains(" y "), "\(text)")
+                #expect(!text.contains(" más"), "\(text)")
+                #expect(!text.contains("En la compra"), "\(text)")
+                #expect(!text.contains("vacía"), "\(text)")
+                #expect(!text.contains("Sin súper"), "\(text)")
+            }
+        }
+    }
+
+    @Test func englishPlainReply() {
+        let en = Locale(identifier: "en")
+        let text = spanish(ShoppingListSummary(products: [product("Pan"), product("Leche")]).dialog(locale: en))
+        #expect(text == "On the shopping list: Leche and Pan.")
+    }
+
+    @Test func appLocaleFollowsMainBundleLocalization() {
+        #expect(ShoppingListSummary.appLocale.identifier == (Bundle.main.preferredLocalizations.first ?? "en"))
+    }
 }

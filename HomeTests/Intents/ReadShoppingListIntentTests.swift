@@ -4,14 +4,12 @@ import Supabase
 @testable import Casita
 
 @Suite @MainActor struct ReadShoppingListIntentTests {
-    private func makeStore() async throws -> SupabaseStore {
+    private func makeStore(url: URL) async throws -> SupabaseStore {
         let client = SupabaseClient(
             supabaseURL: URL(string: "http://127.0.0.1")!,
             supabaseKey: "test",
             options: .init(auth: .init(autoRefreshToken: false, emitLocalSessionAsInitialSession: false))
         )
-        let url = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("rsl-\(UUID().uuidString).sqlite")
         let local = try await LocalStore(url: url)
         try await local.upsert([
             StockProduct(name: "Leche", level: .out),
@@ -20,10 +18,24 @@ import Supabase
         return SupabaseStore(client: client, localURL: url, syncEnabled: false)
     }
 
+    private func tempURL() -> URL {
+        URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("rsl-\(UUID().uuidString).sqlite")
+    }
+
+    private func cleanUp(_ url: URL) {
+        for suffix in ["", "-wal", "-shm"] {
+            try? FileManager.default.removeItem(atPath: url.path + suffix)
+        }
+    }
+
     @Test func readsOnlyTheShoppingList() async throws {
-        let store = try await makeStore()
+        let url = tempURL()
+        defer { cleanUp(url) }
+        let store = try await makeStore(url: url)
+        let before = await store.pendingChangeCount()
         let dialog = try await ReadShoppingListIntent().run(store: store, locale: Locale(identifier: "es"))
         #expect(spanish(dialog) == "En la compra hay: Leche.")
+        #expect(await store.pendingChangeCount() == before)
     }
 
     @Test func worksWhenLocked() {

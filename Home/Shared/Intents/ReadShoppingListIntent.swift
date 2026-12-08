@@ -13,7 +13,7 @@ struct ReadShoppingListIntent: AppIntent {
         .result(dialog: IntentDialog(try await run(store: store)))
     }
 
-    @MainActor func run(store: SupabaseStore, locale: Locale = .current) async throws -> LocalizedStringResource {
+    @MainActor func run(store: SupabaseStore, locale: Locale = ShoppingListSummary.appLocale) async throws -> LocalizedStringResource {
         try await store.prepareForIntent()
         return ShoppingListSummary(products: store.shoppingList).dialog(locale: locale)
     }

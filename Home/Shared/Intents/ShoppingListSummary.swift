@@ -8,6 +8,10 @@ nonisolated struct ShoppingListSummary: Equatable {
 
     static let spokenCap = 8
 
+    static var appLocale: Locale {
+        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+    }
+
     let groups: [Group]
     let names: [String]
     let remaining: Int
@@ -31,14 +35,18 @@ nonisolated struct ShoppingListSummary: Equatable {
     }
 
     func dialog(locale: Locale) -> LocalizedStringResource {
+        LocalizedStringResource(stringLiteral: text(locale: locale))
+    }
+
+    private func text(locale: Locale) -> String {
         if groups.isEmpty && names.isEmpty {
-            return LocalizedStringResource("The shopping list is empty.", table: "Intents")
+            return resolve(LocalizedStringResource("The shopping list is empty.", table: "Intents"), locale)
         }
         if groups.isEmpty {
             var items = names
             if remaining > 0 { items.append(resolve(LocalizedStringResource("\(remaining) more", table: "Intents"), locale)) }
             let list = items.formatted(.list(type: .and).locale(locale))
-            return LocalizedStringResource("On the shopping list: \(list).", table: "Intents")
+            return resolve(LocalizedStringResource("On the shopping list: \(list).", table: "Intents"), locale)
         }
         let sentences = groups.map { group -> String in
             let list = group.names.formatted(.list(type: .and).locale(locale))
@@ -47,8 +55,7 @@ nonisolated struct ShoppingListSummary: Equatable {
             }
             return resolve(LocalizedStringResource("At \(market.displayName): \(list).", table: "Intents"), locale)
         }
-        let text = sentences.joined(separator: " ")
-        return LocalizedStringResource(stringLiteral: text)
+        return sentences.joined(separator: " ")
     }
 
     private func resolve(_ resource: LocalizedStringResource, _ locale: Locale) -> String {
