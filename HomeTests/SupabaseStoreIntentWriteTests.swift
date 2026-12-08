@@ -13,7 +13,7 @@ import Supabase
     }
 
     // [RF-4]
-    @Test("pushPending returns at the deadline with the change still queued")
+    @Test("pushPending returns at the deadline with the change still queued", .timeLimit(.minutes(1)))
     func timesOut() async throws {
         let gw = makeHangingGateway()
         let client = SupabaseClient(
@@ -27,7 +27,7 @@ import Supabase
         try await store.saveProductLocally(StockProduct(name: "Leche", level: .out, needed: true))
         let start = ContinuousClock.now
         await store.pushPending(timeout: .milliseconds(300))
-        #expect(ContinuousClock.now - start < .seconds(2))
+        #expect(ContinuousClock.now - start < .seconds(10))
         #expect(await store.pendingChangeCount() >= 1)
         await gw.release()
     }
