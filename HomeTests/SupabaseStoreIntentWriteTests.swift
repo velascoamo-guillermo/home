@@ -27,7 +27,8 @@ import Supabase
         try await store.saveProductLocally(StockProduct(name: "Leche", level: .out, needed: true))
         let start = ContinuousClock.now
         await store.pushPending(timeout: .milliseconds(300))
-        #expect(ContinuousClock.now - start < .seconds(10))
+        // Must stay below the 4 s production default so a pushPending that ignores `timeout` fails (CI slowest seen: 2.12 s).
+        #expect(ContinuousClock.now - start < .milliseconds(3500))
         #expect(await store.pendingChangeCount() >= 1)
         await gw.release()
     }
