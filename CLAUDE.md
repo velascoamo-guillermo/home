@@ -10,6 +10,17 @@ Build and test only through Xcode — there is no CLI build script.
 - **Test**: `Cmd+U` — all tests must pass.
 - **Run**: `Cmd+R` — simulator or device.
 
+### Command line (agents): always through `buildq`
+
+This Mac is shared by other repos, agent sessions and the self-hosted Noctiluca CI runner. Every local `xcodebuild` goes through `buildq`, the machine-wide build/test queue (crewmates `scripts/buildq.sh`, installed at `~/.local/bin/buildq`):
+
+- Build (light, up to 2 at once): `buildq --light --label home -- xcodebuild -project Home.xcodeproj -scheme Home -destination 'generic/platform=iOS Simulator' build`
+- Tests (heavy, run alone): `buildq --label home -- xcodebuild -project Home.xcodeproj -scheme Home -destination 'platform=iOS Simulator,id=<udid>' -testLanguage en test -only-testing:HomeTests/<Suite>`
+- `buildq status` shows who holds the queue. Exit 75 means the job waited `BUILDQ_TIMEOUT` (45 min) and never ran: report it, don't bypass the queue.
+- `xcodebuild test` can hang after printing its results on this Mac, and it holds the heavy lock until it exits. Once the result line appears, kill your own `xcodebuild`. Never kill processes you didn't start.
+- `-testLanguage en`: the Mac runs in Spanish, and `es` is a known region, so tests asserting English strings fail without it.
+- GitHub Actions CI runs on hosted runners and is not queued.
+
 ## Local Configuration
 
 `Config.xcconfig` (git-ignored) must exist at the repo root with:
