@@ -58,8 +58,10 @@ struct ContentView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     ContentView()
         .environment(SupabaseStore.makeTest())
         .environment(UITestSupport.makeCalendarFeed())
 }
+#endif
