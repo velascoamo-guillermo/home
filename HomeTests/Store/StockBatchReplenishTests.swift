@@ -97,6 +97,9 @@ import SQLite3
     func returnsBeforeSyncCompletes() async throws {
         let gateway = SlowPushGateway(delay: .seconds(4))
         let store = await BudgetFixtures.makeStore(syncEnabled: true, gateway: gateway)
+        // The reconnect observer's budget seed enqueues member/category ops after makeStore
+        // returns; wait it out so the global outbox assertions below only see replenish ops.
+        try await BudgetFixtures.waitUntil(timeout: .seconds(10)) { store.seedCompleted }
         let a = StockProduct(name: "Milk", level: .out)
         let b = StockProduct(name: "Eggs", level: .low)
         try await store.addProduct(a)

@@ -55,7 +55,7 @@ import Foundation
         // wiring never stamps a failed pass. This is the regression test for the bug
         // this round's fix addresses: reverting `syncAll()` to stamp `.now`
         // unconditionally makes this fail while every other test still passes.
-        try await F.waitUntil(timeout: .milliseconds(300)) { false }
+        try await Task.sleep(for: .milliseconds(300))
         #expect(store.lastSyncAt == nil)
     }
 
@@ -66,6 +66,9 @@ import Foundation
         #expect(await offline.pendingChangeCount() == 1)
 
         let online = await F.makeStore(syncEnabled: true, gateway: InMemoryRemote())
+        // The reconnect observer's budget seed enqueues its own ops after makeStore returns;
+        // wait it out so the global zero-count below only has this test's op to drain.
+        try await F.waitUntil(timeout: .seconds(10)) { online.seedCompleted }
         try await online.addTask(HouseholdTask(title: "Descale kettle", intervalDays: 30, nextDueDate: .now))
         var pending = await online.pendingChangeCount()
         let deadline = ContinuousClock.now + .seconds(3)
@@ -86,5 +89,12 @@ import Foundation
     func pendingWithoutLocal() async {
         let store = SupabaseStore.makeTest()
         #expect(await store.pendingChangeCount() == 0)
+    }
+
+    @Test("waitUntil records an issue when the condition never becomes true")
+    func waitUntilFailsLoudly() async throws {
+        await withKnownIssue {
+            try await F.waitUntil(timeout: .milliseconds(60)) { false }
+        }
     }
 }
