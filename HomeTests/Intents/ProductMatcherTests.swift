@@ -14,6 +14,19 @@ import Foundation
         #expect(ProductMatcher.normalize("LECHE   Entera") == "leche entera")
     }
 
+    @Test func normalizeTreatsPunctuationAsWhitespace() {
+        #expect(ProductMatcher.normalize("Coca-Cola") == "coca cola")
+        #expect(ProductMatcher.normalize("coca cola") == "coca cola")
+        #expect(ProductMatcher.normalize("Pan, de. molde") == "pan de molde")
+        #expect(ProductMatcher.normalize("L'Oréal") == "l oreal")
+        #expect(ProductMatcher.normalize("L’Oréal") == "l oreal")
+    }
+
+    @Test func punctuationVariantsMatchExactly() {
+        let coca = StockProduct(name: "Coca-Cola", level: .full)
+        #expect(ProductMatcher.match("coca cola", in: [coca]) == .exact(coca))
+    }
+
     @Test func exactMatchWins() {
         #expect(ProductMatcher.match("leche", in: [leche, lecheEntera]) == .exact(leche))
         #expect(ProductMatcher.match("platano", in: [platano]) == .exact(platano))

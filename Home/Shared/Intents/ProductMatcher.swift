@@ -1,9 +1,11 @@
 import Foundation
 
 nonisolated enum ProductMatcher {
+    private static let separators: Set<Character> = ["-", ".", ",", "'", "’"]
+
     static func normalize(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "es"))
-            .split(whereSeparator: \.isWhitespace)
+            .split(whereSeparator: { $0.isWhitespace || separators.contains($0) })
             .joined(separator: " ")
     }
 

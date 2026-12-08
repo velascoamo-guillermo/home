@@ -31,6 +31,7 @@
 		0F0FE6CBD061144D34B92CAE /* SyncLateArrivalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6A3D7CD9C97F586D6C56B1 /* SyncLateArrivalTests.swift */; };
 		1171E2B4B857DE142CCB9FF9 /* AddWeightEntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D2C3CCB9AC6D0EFC0F0516 /* AddWeightEntrySheet.swift */; };
 		133F115A408BC6D45D186D50 /* MacShoppingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 270E586979834F5CB46BDAA3 /* MacShoppingView.swift */; };
+		13455ABABDD5D3BA7E0868A3 /* ShoppingIntentActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FF0E502CFB1FDB7AB33BF02 /* ShoppingIntentActions.swift */; };
 		13BC5B2F5A754F9C9C0364F2 /* SupabaseStore+Meals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54D020C3C3350CD92309BE0A /* SupabaseStore+Meals.swift */; };
 		14031BEA538D69D13B14FAD5 /* MealsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A7E16D08B512354D9C0C70 /* MealsListView.swift */; };
 		141D4A18348B62617811BD17 /* MacAppCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC9C36F2261C1EE7AF73B3B /* MacAppCommands.swift */; };
@@ -253,6 +254,7 @@
 		AB22CD33EF44AB55CD66EF02 /* ClinicalEntryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB22CD33EF44AB55CD66EF12 /* ClinicalEntryDetailView.swift */; };
 		AB33CD44EF55AB66CD77EF03 /* FilePickerCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB33CD44EF55AB66CD77EF13 /* FilePickerCoordinator.swift */; };
 		AB44CD55EF66AB77CD88EF04 /* FilePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB44CD55EF66AB77CD88EF14 /* FilePreviewView.swift */; };
+		AB632BCACAA7522930A85995 /* AddToShoppingListIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD3350CF7B225AF0C0D57F1 /* AddToShoppingListIntent.swift */; };
 		AB7FD0547CD0EB9C9E9BAFB9 /* MacNewItemSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBEFEEC13191C96CDD16EBB /* MacNewItemSheet.swift */; };
 		AC413F0CE914F03D12FBD288 /* Money.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A8505F099016A5E5664DDB /* Money.swift */; };
 		AC59E5BB01E110EDC155CC32 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A77C088219913ED29CF4865 /* SearchEngine.swift */; };
@@ -281,6 +283,7 @@
 		BB22CC33DD44EE55FF6600AA /* AppointmentsTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB22CC33DD44EE55FF6600A1 /* AppointmentsTabView.swift */; };
 		BB8F8CD73F1381F1D5342EC1 /* HouseholdTaskCodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38AD869E9DF0700C91B1F4C /* HouseholdTaskCodingTests.swift */; };
 		BC2F8376F7B5864B45DB602E /* TaskContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDDE5A16D5905503DD57E66B /* TaskContextMenu.swift */; };
+		BD2BB2B33F82F6A5453212DE /* ShoppingAddOutcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 366BF6CFEDC6B94D7A4FCFFC /* ShoppingAddOutcome.swift */; };
 		BE50151A59558186C1FD92D1 /* PetRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD0EC17349AAB28CC54A5CB /* PetRow.swift */; };
 		BEB47EDE24B897C7A0412B3E /* ListFocusViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307CAB159549DF5E8A4B7D36 /* ListFocusViewTests.swift */; };
 		BEE238195A1B46EE981FCC44 /* SQLiteDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89EF1C5AC494C239A04F4CE /* SQLiteDatabase.swift */; };
@@ -315,10 +318,12 @@
 		CCD6B81AF0924FF82995F2FB /* SupabaseStorePrepareForIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E13C2119CC6FB3AA985A9B2 /* SupabaseStorePrepareForIntentTests.swift */; };
 		CD2A6FA0377D223BC8F4FED7 /* MenuDayStripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 045A6E110859FF57023DFD3A /* MenuDayStripView.swift */; };
 		CD57016D61746F8775546D4B /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06C806DCF5034FAB66D7D2B8 /* TasksView.swift */; };
+		CD796A95F72D270DF53D5C17 /* AddToShoppingListIntentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D7FF3781ECC6685EE13EC2 /* AddToShoppingListIntentTests.swift */; };
 		CE1F1899D02B464DF957789C /* SupabaseStoreRefreshFromLocalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA16804634956CC9C4B5CB26 /* SupabaseStoreRefreshFromLocalTests.swift */; };
 		CE4641D970C74661014042A5 /* MacSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDBC07756700EA9235551709 /* MacSettingsView.swift */; };
 		CEB2D4CC9CDCBC922BCC955A /* MacSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40E1A3CE1D825EFFC023FC08 /* MacSidebarView.swift */; };
 		CF892C91F6456D5CE3C23BB5 /* StockTableSortTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97A00869FFDA7E3D0497F871 /* StockTableSortTests.swift */; };
+		D076A44CA635BA046E37CFEE /* ShoppingIntentError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3273DD46B3EA0F1837458B4E /* ShoppingIntentError.swift */; };
 		D093C56E6B6169E1985713B9 /* ShoppingListSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A39BE49E3333BCCBACAF8075 /* ShoppingListSummary.swift */; };
 		D1BE7EED280642A3FA305B9E /* AppLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4872F48DB70E3FD9AA5D159D /* AppLauncher.swift */; };
 		D1C6AFF8131FA3F7022D0D79 /* AppRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E74FFE725D990117ACBBE36 /* AppRoute.swift */; };
@@ -349,6 +354,7 @@
 		E24A613211F34981C2071E01 /* BudgetIDsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50152272656FAFD88F8FA453 /* BudgetIDsTests.swift */; };
 		E29FD38B6420B5EB6636F85F /* StockGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76388F68250036727C800A99 /* StockGauge.swift */; };
 		E392E080666C520D36DFF386 /* StockProductNeededTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86643CA212F6EAB19AF54A28 /* StockProductNeededTests.swift */; };
+		E62065E4267632EDC78D58E3 /* ShoppingIntentActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A2F79D9C6BA022261B833DB /* ShoppingIntentActionsTests.swift */; };
 		E662D64C6F25789BCE6EC88B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E85A8B57FB327E77B3638C0E /* WidgetKit.framework */; };
 		E6A041601CDE35D1F2015FB8 /* AgendaBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66F8548E556881C17E53D9C8 /* AgendaBuilderTests.swift */; };
 		E7412CA3E29360B7664F3774 /* BudgetMonth.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F19E30878B7FBC9FE341AC /* BudgetMonth.swift */; };
@@ -489,6 +495,7 @@
 		1C74EBA3D4EDDE11CAE43B13 /* StoreNotReadyError.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StoreNotReadyError.swift; sourceTree = "<group>"; };
 		1D0158180053E7D22DC9B44E /* AgendaSection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgendaSection.swift; sourceTree = "<group>"; };
 		1D7F074A7805630B83FE3704 /* BudgetSyncTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BudgetSyncTests.swift; sourceTree = "<group>"; };
+		1DD3350CF7B225AF0C0D57F1 /* AddToShoppingListIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddToShoppingListIntent.swift; sourceTree = "<group>"; };
 		1E29C193B1691C48FBB41F0B /* MacWindowSeedTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacWindowSeedTests.swift; sourceTree = "<group>"; };
 		1EBA55A7665385CAFE45A38F /* SidebarItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SidebarItem.swift; sourceTree = "<group>"; };
 		1EBE435BF3E3205552F8C81A /* BudgetHeroModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BudgetHeroModelTests.swift; sourceTree = "<group>"; };
@@ -517,14 +524,17 @@
 		30A8505F099016A5E5664DDB /* Money.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Money.swift; sourceTree = "<group>"; };
 		30B9DA4CEB40C43F6611A49A /* RecurringExpense.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecurringExpense.swift; sourceTree = "<group>"; };
 		313ED34AF2EC1B726847EFD1 /* MarkMissingNeededTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MarkMissingNeededTests.swift; sourceTree = "<group>"; };
+		3273DD46B3EA0F1837458B4E /* ShoppingIntentError.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingIntentError.swift; sourceTree = "<group>"; };
 		3380D447E2D48D53F4E6833E /* PetEntryLabel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PetEntryLabel.swift; sourceTree = "<group>"; };
 		343BF16B54366B2AE00595F0 /* HeroHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeroHeader.swift; sourceTree = "<group>"; };
 		357A3A232EC36EA1F031680F /* SystemSettingsURLTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SystemSettingsURLTests.swift; sourceTree = "<group>"; };
 		35B9D454A72F45A9EB197CB6 /* ProductMatch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProductMatch.swift; sourceTree = "<group>"; };
+		366BF6CFEDC6B94D7A4FCFFC /* ShoppingAddOutcome.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingAddOutcome.swift; sourceTree = "<group>"; };
 		36D484685AC700B85D190A9C /* WeightTabView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeightTabView.swift; sourceTree = "<group>"; };
 		37D5B439DF3BDE7B581EA285 /* CategoryGlyph.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CategoryGlyph.swift; sourceTree = "<group>"; };
 		38EF62C71B523FCC7B9727A2 /* Provider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
 		38EF7E5046F4ADC30227998C /* FakeCalendarSource.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FakeCalendarSource.swift; sourceTree = "<group>"; };
+		3A2F79D9C6BA022261B833DB /* ShoppingIntentActionsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingIntentActionsTests.swift; sourceTree = "<group>"; };
 		3A8245427162E0FF5895879C /* StockLevelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StockLevelTests.swift; sourceTree = "<group>"; };
 		3BBEFEEC13191C96CDD16EBB /* MacNewItemSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacNewItemSheet.swift; sourceTree = "<group>"; };
 		3C4034AA7ABCFA9C8A8965D3 /* SupabaseStoreSyncStatusTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SupabaseStoreSyncStatusTests.swift; sourceTree = "<group>"; };
@@ -651,6 +661,7 @@
 		8D8B20DD471EA7D7D5E94985 /* StockProductLevelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StockProductLevelTests.swift; sourceTree = "<group>"; };
 		8DAF1DADF981242DB2B66E7B /* MealPickerSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealPickerSheet.swift; sourceTree = "<group>"; };
 		8E48459EB4143A86114B4178 /* ShoppingListTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingListTests.swift; sourceTree = "<group>"; };
+		8FF0E502CFB1FDB7AB33BF02 /* ShoppingIntentActions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingIntentActions.swift; sourceTree = "<group>"; };
 		9107B4CBE436FB851680BB14 /* PetDetailSummaryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PetDetailSummaryTests.swift; sourceTree = "<group>"; };
 		932AAC9315EAFE3741709AE7 /* MealProductPicker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealProductPicker.swift; sourceTree = "<group>"; };
 		934BB72A2A2516A2E5E46923 /* SupabaseStoreMealTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SupabaseStoreMealTests.swift; sourceTree = "<group>"; };
@@ -710,6 +721,7 @@
 		B48AB7DEFA9AB6ACA5C83FAA /* AgendaInput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgendaInput.swift; sourceTree = "<group>"; };
 		B7A7E16D08B512354D9C0C70 /* MealsListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MealsListView.swift; sourceTree = "<group>"; };
 		B9C65F72FD13AC934698568A /* Transfer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Transfer.swift; sourceTree = "<group>"; };
+		B9D7FF3781ECC6685EE13EC2 /* AddToShoppingListIntentTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddToShoppingListIntentTests.swift; sourceTree = "<group>"; };
 		BA16804634956CC9C4B5CB26 /* SupabaseStoreRefreshFromLocalTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SupabaseStoreRefreshFromLocalTests.swift; sourceTree = "<group>"; };
 		BA22C5C42DD3B2E8DDD5B5D6 /* MacSmokeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacSmokeTests.swift; sourceTree = "<group>"; };
 		BA23C846E8B2D85C679E1372 /* BudgetModelCodingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BudgetModelCodingTests.swift; sourceTree = "<group>"; };
@@ -1266,6 +1278,10 @@
 				758CE0F2621297A1CE81B2EC /* ProductQuery.swift */,
 				A39BE49E3333BCCBACAF8075 /* ShoppingListSummary.swift */,
 				516BEF9C751D9315043521C9 /* ReadShoppingListIntent.swift */,
+				1DD3350CF7B225AF0C0D57F1 /* AddToShoppingListIntent.swift */,
+				366BF6CFEDC6B94D7A4FCFFC /* ShoppingAddOutcome.swift */,
+				8FF0E502CFB1FDB7AB33BF02 /* ShoppingIntentActions.swift */,
+				3273DD46B3EA0F1837458B4E /* ShoppingIntentError.swift */,
 			);
 			name = Intents;
 			path = Intents;
@@ -1558,6 +1574,8 @@
 				CCB64932146F91896D38EB8D /* ProductLookupTests.swift */,
 				F1639899E605635BE5A98E49 /* ShoppingListSummaryTests.swift */,
 				01DF7B507B612B5DB7B90508 /* ReadShoppingListIntentTests.swift */,
+				B9D7FF3781ECC6685EE13EC2 /* AddToShoppingListIntentTests.swift */,
+				3A2F79D9C6BA022261B833DB /* ShoppingIntentActionsTests.swift */,
 			);
 			name = Intents;
 			path = Intents;
@@ -2245,6 +2263,10 @@
 				880C8878575AAEFAE02997FD /* SupabaseStore+Intents.swift in Sources */,
 				D093C56E6B6169E1985713B9 /* ShoppingListSummary.swift in Sources */,
 				AF37829E18675C08DD8C7D90 /* ReadShoppingListIntent.swift in Sources */,
+				AB632BCACAA7522930A85995 /* AddToShoppingListIntent.swift in Sources */,
+				BD2BB2B33F82F6A5453212DE /* ShoppingAddOutcome.swift in Sources */,
+				13455ABABDD5D3BA7E0868A3 /* ShoppingIntentActions.swift in Sources */,
+				D076A44CA635BA046E37CFEE /* ShoppingIntentError.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2413,6 +2435,8 @@
 				2A031EC15BB8A4A3A45E1BD2 /* SyncEnginePushSerializationTests.swift in Sources */,
 				FC98A333D789E81C3713D71F /* ShoppingListSummaryTests.swift in Sources */,
 				CB6A54730D88A814BFEA4348 /* ReadShoppingListIntentTests.swift in Sources */,
+				CD796A95F72D270DF53D5C17 /* AddToShoppingListIntentTests.swift in Sources */,
+				E62065E4267632EDC78D58E3 /* ShoppingIntentActionsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
