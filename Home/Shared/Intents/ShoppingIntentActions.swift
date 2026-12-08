@@ -1,3 +1,4 @@
+import AppIntents
 import Foundation
 
 @MainActor enum ShoppingIntentActions {
@@ -14,6 +15,7 @@ import Foundation
         }
         guard let created = ShoppingSession.quickAddProduct(named: name) else { throw ShoppingIntentError.emptyName }
         try await store.saveProductLocally(created)
+        if !UITestSupport.isActive { CasitaShortcuts.updateAppShortcutParameters() }
         return .created(created)
     }
 
