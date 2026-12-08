@@ -7,6 +7,12 @@ import Foundation
     var calls: [String] = []
 }
 
+private extension SupabaseStore {
+    var restoredMealIsComplete: Bool {
+        meals.count == 1 && mealProducts.count == 1 && menuEntries.count == 1
+    }
+}
+
 @Suite("DeletionUndo") @MainActor struct DeletionUndoTests {
     typealias F = BudgetFixtures
 
@@ -84,7 +90,7 @@ import Foundation
         manager.endUndoGrouping()
         #expect(manager.undoMenuItemTitle == "Undo Delete Product")
         manager.undo()
-        try await F.waitUntil { store.householdTasks.first?.productId == filters.id }
+        try await F.waitUntil { store.householdTasks.first?.productId == filters.id && store.stockProducts.count == 1 }
         #expect(store.householdTasks.first?.productId == filters.id)
         #expect(store.stockProducts.map(\.id) == [filters.id])
     }
@@ -120,18 +126,18 @@ import Foundation
         #expect(manager.undoMenuItemTitle == "Undo Delete Meal")
         #expect(store.meals.isEmpty && store.mealProducts.isEmpty && store.menuEntries.isEmpty)
         manager.undo()
-        try await F.waitUntil { store.meals.count == 1 }
+        try await F.waitUntil { store.restoredMealIsComplete }
         #expect(store.mealProducts.count == 1)
         #expect(store.mealProducts.first?.productId == product.id)
         #expect(store.menuEntries.count == 1)
         #expect(store.menuEntries.first?.dayOfWeek == 3)
         #expect(store.menuEntries.first?.slot == .dinner)
         manager.redo()
-        try await F.waitUntil { store.meals.isEmpty }
-        #expect(store.mealProducts.isEmpty && store.menuEntries.isEmpty)
+        try await F.waitUntil { store.meals.isEmpty && store.mealProducts.isEmpty && store.menuEntries.isEmpty }
+        #expect(store.meals.isEmpty && store.mealProducts.isEmpty && store.menuEntries.isEmpty)
         manager.undo()
-        try await F.waitUntil { store.meals.count == 1 }
-        #expect(store.mealProducts.count == 1 && store.menuEntries.count == 1)
+        try await F.waitUntil { store.restoredMealIsComplete }
+        #expect(store.meals.count == 1 && store.mealProducts.count == 1 && store.menuEntries.count == 1)
     }
 
     @Test("redo re-snapshots the meal, so edits made after an undo survive the next undo")
