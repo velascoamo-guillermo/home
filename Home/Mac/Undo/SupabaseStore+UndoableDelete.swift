@@ -25,13 +25,13 @@ extension SupabaseStore {
     func deleteTask(_ task: HouseholdTask, undoManager: UndoManager?) async throws {
         try await deleteTask(task)
         DeletionUndo.register(
-            on: undoManager, named: "Delete Task",
+            on: undoManager, named: UndoName.deleteTask.title,
             undo: { [weak self] in await self?.run { try await $0.restoreTask(task) } ?? false },
             redo: { [weak self] in await self?.run { try await $0.deleteTask(task) } ?? false })
     }
 
     func deleteProduct(_ product: StockProduct, undoManager: UndoManager?,
-                       named actionName: String = "Delete Product") async throws {
+                       named actionName: String = UndoName.deleteProduct.title) async throws {
         let linked = householdTasks.filter { $0.productId == product.id }.map(\.id)
         try await deleteProduct(product)
         DeletionUndo.register(
@@ -42,12 +42,16 @@ extension SupabaseStore {
             redo: { [weak self] in await self?.run { try await $0.deleteProduct(product) } ?? false })
     }
 
+    func deleteShoppingItem(_ product: StockProduct, undoManager: UndoManager?) async throws {
+        try await deleteProduct(product, undoManager: undoManager, named: UndoName.deleteShoppingItem.title)
+    }
+
     func deleteMeal(_ meal: Meal, undoManager: UndoManager?) async throws {
         let snapshot = MealSnapshot(meal: meal, links: [], entries: [])
         snapshot.capture(from: self)
         try await deleteMeal(meal)
         DeletionUndo.register(
-            on: undoManager, named: "Delete Meal",
+            on: undoManager, named: UndoName.deleteMeal.title,
             undo: { [weak self] in
                 await self?.run {
                     try await $0.restoreMeal(snapshot.meal, products: snapshot.links, entries: snapshot.entries)
@@ -64,7 +68,7 @@ extension SupabaseStore {
     func deleteBudgetExpense(_ expense: BudgetExpense, undoManager: UndoManager?) async throws {
         try await deleteBudgetExpense(expense)
         DeletionUndo.register(
-            on: undoManager, named: "Delete Expense",
+            on: undoManager, named: UndoName.deleteExpense.title,
             undo: { [weak self] in await self?.run { try await $0.saveBudgetExpense(expense) } ?? false },
             redo: { [weak self] in await self?.run { try await $0.deleteBudgetExpense(expense) } ?? false })
     }
