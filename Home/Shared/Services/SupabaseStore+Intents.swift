@@ -51,7 +51,7 @@ extension SupabaseStore {
     /// completions only arrive by pull, so this is the stale-action guard's freshness step.
     /// Skipped offline or without sync; a slow remote is abandoned at `timeout` (the pull keeps
     /// running detached and is idempotent) and the action proceeds on local data.
-    func pullTasksAndStock(timeout: Duration) async {
+    func pullTasksAndStock(timeout: Duration) async throws {
         guard reachability.isOnline, let sync = _sync else { return }
         let (done, signal) = AsyncStream<Void>.makeStream()
         Task {
@@ -66,6 +66,6 @@ extension SupabaseStore {
         }
         for await _ in done {}
         timer.cancel()
-        try? await hydrate()
+        try await hydrate()
     }
 }

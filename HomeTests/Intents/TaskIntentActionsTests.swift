@@ -58,8 +58,8 @@ actor HangingPullGateway: RemoteGateway {
         return store
     }
 
-    @Test("a remote completion that already advanced nextDueDate yields .alreadyDone and leaves the product alone")
-    func alreadyDone() async throws {
+    @Test("a remote completion that already advanced nextDueDate yields .changedElsewhere and leaves the product alone")
+    func changedElsewhere() async throws {
         let remote = InMemoryRemote()
         let store = try await syncedStore(remote)
         let (task, product) = fixtures()
@@ -71,9 +71,57 @@ actor HangingPullGateway: RemoteGateway {
 
         let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
 
-        #expect(outcome == .alreadyDone)
+        #expect(outcome == .changedElsewhere)
         #expect(store.stockProducts.first { $0.id == product.id }?.level == .full)
         #expect(store.householdTasks.first { $0.id == task.id }?.nextDueDate == advanced.nextDueDate)
+        #expect(await store.pendingChangeCount() == opsBefore)
+    }
+
+    @Test("expectedDueDate rounded to whole seconds still matches a fractional in-memory due date")
+    func secondsRounding() async throws {
+        let remote = InMemoryRemote()
+        let store = try await syncedStore(remote)
+        store.reachability.onlineOverride = false
+        let (base, product) = fixtures()
+        var task = base
+        task.nextDueDate = due.addingTimeInterval(0.7)
+        try await seed(store, task: task, product: product)
+
+        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        #expect(outcome == .completed(.consumed))
+        #expect(store.stockProducts.first { $0.id == product.id }?.level == product.level.steppedDown())
+    }
+
+    @Test("another phone snoozed the task: no write and the product is untouched")
+    func snoozedElsewhere() async throws {
+        let remote = InMemoryRemote()
+        let store = try await syncedStore(remote)
+        let (task, product) = fixtures()
+        try await seed(store, task: task, product: product)
+        try await push(task.snoozedByOneDay(), to: remote, table: HouseholdTask.tableName)
+        let opsBefore = await store.pendingChangeCount()
+
+        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        #expect(outcome == .changedElsewhere)
+        #expect(store.stockProducts.first { $0.id == product.id }?.level == product.level)
+        #expect(await store.pendingChangeCount() == opsBefore)
+    }
+
+    @Test("a one-off completed early elsewhere (remote due date earlier) is not completed twice")
+    func oneOffCompletedEarlyElsewhere() async throws {
+        let remote = InMemoryRemote()
+        let store = try await syncedStore(remote)
+        let product = StockProduct(name: "Detergente", level: .full)
+        let task = HouseholdTask(title: "Una vez", intervalDays: 0, nextDueDate: due, productId: product.id)
+        try await seed(store, task: task, product: product)
+        var early = task
+        early.nextDueDate = due.addingTimeInterval(-3 * 86_400)
+        try await push(early, to: remote, table: HouseholdTask.tableName)
+        let opsBefore = await store.pendingChangeCount()
+
+        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        #expect(outcome == .changedElsewhere)
+        #expect(store.stockProducts.first { $0.id == product.id }?.level == product.level)
         #expect(await store.pendingChangeCount() == opsBefore)
     }
 
@@ -92,9 +140,12 @@ actor HangingPullGateway: RemoteGateway {
         await TaskIntentActions.finish(store: store)
         #expect(await store.pendingChangeCount() == 0)
         #expect(await remote.rowCount(HouseholdTask.tableName) == 1)
+        let rows = try await remote.pull(table: StockProduct.tableName, since: nil)
+        let remoteProduct = try SyncDateCoding.makeDecoder().decode(StockProduct.self, from: try #require(rows.first))
+        #expect(remoteProduct.level == product.level.steppedDown())
     }
 
-    @Test("snooze moves the task one day and queues the write; a stale snooze is .alreadyDone")
+    @Test("snooze moves the task one day and queues the write; a stale snooze is .changedElsewhere")
     func snooze() async throws {
         let remote = InMemoryRemote()
         let store = try await syncedStore(remote)
@@ -107,7 +158,7 @@ actor HangingPullGateway: RemoteGateway {
 
         // The same stale occurrence again (e.g. a second tap on the old notification) is a no-op.
         let again = try await TaskIntentActions.snooze(taskID: task.id, expectedDueDate: due, store: store)
-        #expect(again == .alreadyDone)
+        #expect(again == .changedElsewhere)
         #expect(store.householdTasks.first { $0.id == task.id }?.nextDueDate == tomorrow)
     }
 
