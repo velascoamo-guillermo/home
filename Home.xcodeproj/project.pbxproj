@@ -153,6 +153,7 @@
 		5F7E92C053EB8FE2D2C238DE /* PetFileImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ADFBED36B453FF1538799BD /* PetFileImportTests.swift */; };
 		6021D6269F0D3F0A72CEAA4D /* StockProductLevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8B20DD471EA7D7D5E94985 /* StockProductLevelTests.swift */; };
 		610AFD3B3C5865FD8B4F582D /* MacSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E7256A2CB96100DBAC9C47 /* MacSettingsTests.swift */; };
+		6127A69AE08CC51CD5CF76FA /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FA85096FE9ACCC2BBDEE9A06 /* Localizable.xcstrings */; };
 		615759F71291614E1B0535D5 /* Chip.swift in Sources */ = {isa = PBXBuildFile; fileRef = F907ABF115538ACEE5000F7C /* Chip.swift */; };
 		62C335BADB6DC20777E85718 /* AgendaWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549E84836998A70D5DB298A0 /* AgendaWeek.swift */; };
 		62DAA05EACCF43C3B5E7437C /* CalendarAccessState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A189AFE895DCBB25ADA61261 /* CalendarAccessState.swift */; };
@@ -196,6 +197,7 @@
 		816DC0C89F84F00EC21A3337 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4046C15BE06104BFA3E7AF /* UITestSupport.swift */; };
 		81D685B707C9582581ADFB87 /* PetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61235AB3CE535474EAE6415F /* PetsView.swift */; };
 		82DC16690C114789A146F1AE /* ThemeStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7501ACE90E40C2948EDF5D /* ThemeStoreTests.swift */; };
+		845DD1C884F908CB6DD9DCE5 /* UndoName.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B95049CC2C67677EBDA1AE /* UndoName.swift */; };
 		850F6758039BCE05744C50E4 /* MediumWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E8B3CDB204A775210A283F /* MediumWidgetView.swift */; };
 		8636030D154CC633ECF362FE /* SpanishResolve.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0F04B51B125E00B3B73C875 /* SpanishResolve.swift */; };
 		86FAEA64D9AE43EBB5CE9ED1 /* Appointment.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBE699B39D6D42F2BA958119 /* Appointment.swift */; };
@@ -786,6 +788,7 @@
 		E1096896154915320B4734C1 /* PetDetailSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PetDetailSummary.swift; sourceTree = "<group>"; };
 		E32930F19D9DF1811CABFFA3 /* Weekday.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Weekday.swift; sourceTree = "<group>"; };
 		E34340CCC7406E17CA752BF1 /* EventContextMenu.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EventContextMenu.swift; sourceTree = "<group>"; };
+		E3B95049CC2C67677EBDA1AE /* UndoName.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UndoName.swift; sourceTree = "<group>"; };
 		E5471148B47FFBBB4C6B2480 /* EventKitCalendarSource.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EventKitCalendarSource.swift; sourceTree = "<group>"; };
 		E5590CB020F23D2BDAB68EAA /* BudgetSeed.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BudgetSeed.swift; sourceTree = "<group>"; };
 		E61C41F4B1B06370070D1E26 /* WeekMenuView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeekMenuView.swift; sourceTree = "<group>"; };
@@ -825,6 +828,7 @@
 		F92FBF3D893CCC3E6A10DDC7 /* MenuEntrySyncTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuEntrySyncTests.swift; sourceTree = "<group>"; };
 		F9554CEBB73DA296D96B940D /* OutOfStockAlertTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OutOfStockAlertTests.swift; sourceTree = "<group>"; };
 		F95C6EACBAED7569AFD9BBBE /* WidgetMealDetail.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetMealDetail.swift; sourceTree = "<group>"; };
+		FA85096FE9ACCC2BBDEE9A06 /* Localizable.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		FA90631D977E959A842D607D /* MacNewShoppingItemSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacNewShoppingItemSheet.swift; sourceTree = "<group>"; };
 		FAE639BC772787B4AF7535C8 /* PetFileImport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PetFileImport.swift; sourceTree = "<group>"; };
 		FBF6B6024D2333ECBA5C228C /* IOSAppState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = IOSAppState.swift; sourceTree = "<group>"; };
@@ -1019,6 +1023,7 @@
 			children = (
 				7C5AA6C8B2F8C2AA79F20BC2 /* DeletionUndo.swift */,
 				5CD42ECE06107EAF8263059A /* SupabaseStore+UndoableDelete.swift */,
+				E3B95049CC2C67677EBDA1AE /* UndoName.swift */,
 			);
 			name = Undo;
 			path = Undo;
@@ -1073,6 +1078,7 @@
 				0ACD436B520A70C1F62138B4 /* Mac */,
 				4BC266D20EE763F4BD4B1CEA /* Intents.xcstrings */,
 				B57087804CA6CD766184BD2C /* AppShortcuts.xcstrings */,
+				FA85096FE9ACCC2BBDEE9A06 /* Localizable.xcstrings */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -2017,6 +2023,7 @@
 				50734A802FD0A83E00553B07 /* Assets.xcassets in Resources */,
 				488A3D37E25BE47D3C3860A4 /* Intents.xcstrings in Resources */,
 				A78540864613C847D8B08F4F /* AppShortcuts.xcstrings in Resources */,
+				6127A69AE08CC51CD5CF76FA /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2278,6 +2285,7 @@
 				13455ABABDD5D3BA7E0868A3 /* ShoppingIntentActions.swift in Sources */,
 				D076A44CA635BA046E37CFEE /* ShoppingIntentError.swift in Sources */,
 				ED26CB33DFD2336260FD5095 /* CasitaShortcuts.swift in Sources */,
+				845DD1C884F908CB6DD9DCE5 /* UndoName.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

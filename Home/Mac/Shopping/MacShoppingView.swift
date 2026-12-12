@@ -132,7 +132,7 @@ struct MacShoppingView: View {
     }
 
     private func delete(_ product: StockProduct) {
-        Task { try? await store.deleteProduct(product, undoManager: undoManager, named: "Delete Shopping Item") }
+        Task { try? await store.deleteProduct(product, undoManager: undoManager, named: UndoName.deleteShoppingItem.title) }
     }
 
     private func finishShopping() {
