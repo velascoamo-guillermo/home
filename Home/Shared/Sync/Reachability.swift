@@ -5,7 +5,17 @@ import Observation
 @MainActor
 @Observable
 final class Reachability {
-    private(set) var isOnline: Bool = true
+    private var monitoredOnline: Bool = true
+    #if DEBUG
+    /// Test seam: pins connectivity regardless of what the path monitor reports.
+    var onlineOverride: Bool?
+    #endif
+    var isOnline: Bool {
+        #if DEBUG
+        if let onlineOverride { return onlineOverride }
+        #endif
+        return monitoredOnline
+    }
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "reachability.monitor")
 
@@ -21,7 +31,7 @@ final class Reachability {
             let online = path.status == .satisfied
             continuation.yield(online)
             Task { @MainActor [weak self] in
-                self?.isOnline = online
+                self?.monitoredOnline = online
             }
         }
         monitor.start(queue: queue)
