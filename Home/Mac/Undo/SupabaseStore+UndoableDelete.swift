@@ -42,6 +42,10 @@ extension SupabaseStore {
             redo: { [weak self] in await self?.run { try await $0.deleteProduct(product) } ?? false })
     }
 
+    func deleteShoppingItem(_ product: StockProduct, undoManager: UndoManager?) async throws {
+        try await deleteProduct(product, undoManager: undoManager, named: UndoName.deleteShoppingItem.title)
+    }
+
     func deleteMeal(_ meal: Meal, undoManager: UndoManager?) async throws {
         let snapshot = MealSnapshot(meal: meal, links: [], entries: [])
         snapshot.capture(from: self)

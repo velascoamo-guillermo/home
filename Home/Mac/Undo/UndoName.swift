@@ -6,7 +6,7 @@ import Foundation
 enum UndoName: CaseIterable {
     case deleteTask, deleteProduct, deleteShoppingItem, deleteMeal, deleteExpense
 
-    /// Catalog key (the English value) in `Localizable.xcstrings`.
+    /// Catalog key (the English value) in `UndoNames.xcstrings`.
     var key: String {
         switch self {
         case .deleteTask: "Delete Task"
@@ -19,11 +19,11 @@ enum UndoName: CaseIterable {
 
     var title: String {
         switch self {
-        case .deleteTask: String(localized: "Delete Task")
-        case .deleteProduct: String(localized: "Delete Product")
-        case .deleteShoppingItem: String(localized: "Delete Shopping Item")
-        case .deleteMeal: String(localized: "Delete Meal")
-        case .deleteExpense: String(localized: "Delete Expense")
+        case .deleteTask: String(localized: "Delete Task", table: "UndoNames")
+        case .deleteProduct: String(localized: "Delete Product", table: "UndoNames")
+        case .deleteShoppingItem: String(localized: "Delete Shopping Item", table: "UndoNames")
+        case .deleteMeal: String(localized: "Delete Meal", table: "UndoNames")
+        case .deleteExpense: String(localized: "Delete Expense", table: "UndoNames")
         }
     }
 }
