@@ -183,11 +183,9 @@ actor HangingPullGateway: RemoteGateway {
         let (task, product) = fixtures()
         try await seed(store, task: task, product: product)
 
-        // No wall-clock budget: runner speed is not a signal. The pull is proven skipped by the gateway
-        // never being asked, and the push time-box by finish returning at all while the gateway hangs
-        // (otherwise the test hits its time limit).
-        // Only the bounded calls are timed (after store open and seed, the slow part under CI load),
-        // against a 15 s ceiling far above the 3 s / 4 s default boxes' real cost but below any regression.
+        // The pull is proven skipped by the gateway never being asked. Only the bounded calls are timed
+        // (store open and seed are the slow part under CI load), against a 15 s ceiling far above the
+        // 3 s / 4 s default boxes' real cost but low enough to catch a lost time-box.
         let clock = ContinuousClock()
         var outcome: TaskIntentOutcome?
         let completeTime = try await clock.measure {
@@ -215,8 +213,8 @@ actor HangingPullGateway: RemoteGateway {
         let (task, product) = fixtures()
         try await seed(store, task: task, product: product)
 
-        // The gateway pull never returns until released, so completing at all proves the time-box
-        // (otherwise this hits its time limit). No wall-clock budget: runner speed is not a signal.
+        // The gateway pull never returns until released; only the bounded call is timed, against the
+        // same 15 s ceiling.
         let clock = ContinuousClock()
         var outcome: TaskIntentOutcome?
         let completeTime = try await clock.measure {
