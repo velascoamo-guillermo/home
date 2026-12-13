@@ -6,7 +6,9 @@ import Supabase
 actor HangingPullGateway: RemoteGateway {
     private var continuations: [CheckedContinuation<Void, Never>] = []
     private(set) var pullCalls = 0
+    private(set) var pushCalls = 0
     func push(kind: OutboxOpKind, table: String, payload: Data) async throws {
+        pushCalls += 1
         await withCheckedContinuation { continuations.append($0) }
     }
     func pull(table: String, since: Date?) async throws -> [Data] {
@@ -184,10 +186,21 @@ actor HangingPullGateway: RemoteGateway {
         // No wall-clock budget: runner speed is not a signal. The pull is proven skipped by the gateway
         // never being asked, and the push time-box by finish returning at all while the gateway hangs
         // (otherwise the test hits its time limit).
-        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        // Only the bounded calls are timed (after store open and seed, the slow part under CI load),
+        // against a 15 s ceiling far above the 3 s / 4 s default boxes' real cost but below any regression.
+        let clock = ContinuousClock()
+        var outcome: TaskIntentOutcome?
+        let completeTime = try await clock.measure {
+            outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        }
         #expect(outcome == .completed(.consumed))
+        #expect(completeTime < .seconds(15))
         #expect(await gw.pullCalls == 0)
-        await TaskIntentActions.finish(store: store, pushTimeout: .milliseconds(300))
+        let finishTime = await clock.measure {
+            await TaskIntentActions.finish(store: store, pushTimeout: .milliseconds(300))
+        }
+        #expect(finishTime < .seconds(15))
+        #expect(await gw.pushCalls >= 1)
         #expect(await store.pendingChangeCount() >= 2)
         await gw.release()
     }
@@ -204,9 +217,14 @@ actor HangingPullGateway: RemoteGateway {
 
         // The gateway pull never returns until released, so completing at all proves the time-box
         // (otherwise this hits its time limit). No wall-clock budget: runner speed is not a signal.
-        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store,
+        let clock = ContinuousClock()
+        var outcome: TaskIntentOutcome?
+        let completeTime = try await clock.measure {
+            outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store,
                                                            pullTimeout: .milliseconds(300))
+        }
         #expect(outcome == .completed(.consumed))
+        #expect(completeTime < .seconds(15))
         #expect(await gw.pullCalls >= 1)
         await gw.release()
     }
