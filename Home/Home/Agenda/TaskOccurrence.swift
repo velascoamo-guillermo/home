@@ -1,6 +1,6 @@
 import Foundation
 
-enum TaskOccurrence: Hashable {
+nonisolated enum TaskOccurrence: Hashable {
     case real
     case overdue(days: Int)
     case projected
