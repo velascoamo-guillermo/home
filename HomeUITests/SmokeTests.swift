@@ -145,7 +145,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Fixture Milk"].waitForExistence(timeout: 10))
         assertSearchStaysDismissed(app, navTitle: "Stock", field: "Search stock",
                                    typed: "Coffee", addButton: "Add product", visibleBefore: app.staticTexts["Fixture Milk"],
-                                   results: app.descendants(matching: .any)["stockSearchResults"], expectedValue: "1 result")
+                                   resultsID: "stockSearchResults", expectedValue: "1 result")
     }
 
     func testMealsCatalogSearchStaysDismissedAfterClose() throws {
@@ -160,8 +160,8 @@ final class SmokeTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lentejas")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         assertSearchStaysDismissed(app, navTitle: "Catálogo", field: "Buscar meal",
-                                   typed: "zzz", addButton: "Nueva meal", visibleBefore: row,
-                                   results: app.descendants(matching: .any)["mealCatalogSearchResults"], expectedValue: "0 results")
+                                   typed: "Lent", addButton: "Nueva meal", visibleBefore: row,
+                                   resultsID: "mealCatalogSearchResults", expectedValue: "1 result")
     }
 
     /// Close/Cancel button (label varies by OS), scoped to the nav bar first so keyboard keys never match.
@@ -206,7 +206,8 @@ final class SmokeTests: XCTestCase {
     /// working field (placeholder, clear/close button and rendered text), 3 times in a row.
     private func assertSearchStaysDismissed(_ app: XCUIApplication, navTitle: String, field fieldName: String,
                                             typed: String, addButton: String, visibleBefore: XCUIElement,
-                                            results: XCUIElement, expectedValue: String) {
+                                            resultsID: String, expectedValue: String) {
+        let results = app.descendants(matching: .any).matching(identifier: resultsID)
         for cycle in 1...3 {
             let field = app.searchFields[fieldName]
             XCTAssertTrue(field.waitForExistence(timeout: 5), "cycle \(cycle): field missing")
@@ -214,8 +215,9 @@ final class SmokeTests: XCTestCase {
             XCTAssertEqual(field.placeholderValue, fieldName, "cycle \(cycle): placeholder missing")
             typeAndConfirm(typed, into: field, cycle: cycle)
             // CI evidence (run 49141586293): the a11y tree kept the filtered-out row for minutes, so wait on the result count the list exposes.
-            XCTAssertTrue(waitForValue(results, expectedValue, timeout: 20),
-                          "cycle \(cycle): results value is \(String(describing: results.value)), expected '\(expectedValue)' after '\(typed)'")
+            XCTAssertEqual(results.count, 1, "cycle \(cycle): \(resultsID) must match exactly one element")
+            XCTAssertTrue(waitForValue(results.firstMatch, expectedValue, timeout: 20),
+                          "cycle \(cycle): results value is \(String(describing: results.firstMatch.value)), expected '\(expectedValue)' after '\(typed)'")
 
             let clear = field.buttons["Clear text"]
             XCTAssertTrue(clear.waitForExistence(timeout: 5), "cycle \(cycle): clear button missing")

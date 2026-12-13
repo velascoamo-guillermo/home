@@ -17,7 +17,7 @@ struct MealsListView: View {
     }
 
     var body: some View {
-        Group {
+        ZStack {
             if store.meals.isEmpty {
                 ContentUnavailableView(
                     "Sin meals",
