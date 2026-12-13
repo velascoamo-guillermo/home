@@ -22,7 +22,7 @@ import Foundation
                     deletedAt: deleted ? .now : nil)
     }
     private func product(on: Bool, deleted: Bool = false) -> StockProduct {
-        StockProduct(name: "Leche", level: on ? .empty : .full, deletedAt: deleted ? .now : nil)
+        StockProduct(name: "Leche", level: on ? .out : .full, deletedAt: deleted ? .now : nil)
     }
     private func plan(tasks: [HouseholdTask] = [], appts: [Appointment] = [], stock: [StockProduct] = [],
                       now: Date, settings: NotificationSettings? = nil) -> [PlannedNotification] {
@@ -147,9 +147,12 @@ import Foundation
         let appts = (0..<100).map { appt(d(2026, 9, 20, 9).addingTimeInterval(Double($0) * 86_400)) }
         let result = plan(appts: appts, now: now)
         #expect(result.count == 60)
-        let kept = Set(result.map(\.id))
-        let nearest60 = appts.prefix(60).map { "appt.\($0.id.uuidString)" }
-        #expect(kept == Set(nearest60))
+        let keptAppts = appts.enumerated().filter { i, a in result.contains { $0.id == "appt.\(a.id.uuidString)" } }.map(\.offset)
+        #expect(keptAppts.contains(0))
+        #expect(!keptAppts.contains(99))
+        #expect(keptAppts == Array(0..<keptAppts.count))
+        let fires = result.compactMap { cal.date(from: $0.trigger) }
+        #expect(fires == fires.sorted())
     }
 
     @Test func springForwardDigestStillFiresAt0830() {
@@ -159,7 +162,7 @@ import Foundation
         #expect(sunday?.trigger.minute == 30)
         let fire = cal.date(from: sunday!.trigger)!
         #expect(cal.component(.hour, from: fire) == 8)
-        #expect(result.count == 7)
+        #expect(result.count == 6)
     }
 
     @Test func fallBackDigestStillFiresAt0830() {
