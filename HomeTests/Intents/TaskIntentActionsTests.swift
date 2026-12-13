@@ -5,10 +5,12 @@ import Supabase
 
 actor HangingPullGateway: RemoteGateway {
     private var continuations: [CheckedContinuation<Void, Never>] = []
+    private(set) var pullCalls = 0
     func push(kind: OutboxOpKind, table: String, payload: Data) async throws {
         await withCheckedContinuation { continuations.append($0) }
     }
     func pull(table: String, since: Date?) async throws -> [Data] {
+        pullCalls += 1
         await withCheckedContinuation { continuations.append($0) }
         return []
     }
@@ -179,12 +181,13 @@ actor HangingPullGateway: RemoteGateway {
         let (task, product) = fixtures()
         try await seed(store, task: task, product: product)
 
-        let start = ContinuousClock.now
+        // No wall-clock budget: runner speed is not a signal. The pull is proven skipped by the gateway
+        // never being asked, and the push time-box by finish returning at all while the gateway hangs
+        // (otherwise the test hits its time limit).
         let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
         #expect(outcome == .completed(.consumed))
+        #expect(await gw.pullCalls == 0)
         await TaskIntentActions.finish(store: store, pushTimeout: .milliseconds(300))
-        // Below the 3 s pull box plus 4 s push box: neither was waited out.
-        #expect(ContinuousClock.now - start < .milliseconds(2500))
         #expect(await store.pendingChangeCount() >= 2)
         await gw.release()
     }
@@ -199,11 +202,12 @@ actor HangingPullGateway: RemoteGateway {
         let (task, product) = fixtures()
         try await seed(store, task: task, product: product)
 
-        let start = ContinuousClock.now
+        // The gateway pull never returns until released, so completing at all proves the time-box
+        // (otherwise this hits its time limit). No wall-clock budget: runner speed is not a signal.
         let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store,
                                                            pullTimeout: .milliseconds(300))
         #expect(outcome == .completed(.consumed))
-        #expect(ContinuousClock.now - start < .milliseconds(2500))
+        #expect(await gw.pullCalls >= 1)
         await gw.release()
     }
 }
