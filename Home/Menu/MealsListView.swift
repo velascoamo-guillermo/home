@@ -52,6 +52,9 @@ struct MealsListView: View {
             }
         }
         .gradientCanvas()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("mealCatalogSearchResults")
+        .accessibilityValue(SearchResultsValue.text(count: catalog.count))
         .iOSSearchable(text: $searchText, prompt: "Buscar meal")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

@@ -1,0 +1,27 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld results": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": { "stringUnit": { "state": "translated", "value": "%lld result" } },
+              "other": { "stringUnit": { "state": "translated", "value": "%lld results" } }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": { "stringUnit": { "state": "translated", "value": "%lld resultado" } },
+              "other": { "stringUnit": { "state": "translated", "value": "%lld resultados" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
