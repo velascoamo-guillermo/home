@@ -171,7 +171,7 @@ final class SupabaseStore {
         lastSyncAt = await sync.lastFullSyncAt
     }
 
-    private func hydrate() async throws {
+    func hydrate() async throws {
         guard let local = _local else { return }
         pets            = try await local.fetchAll(Pet.self)
         veterinarians   = try await local.fetchAll(Veterinarian.self)
