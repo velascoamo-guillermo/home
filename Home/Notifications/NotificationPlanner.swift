@@ -11,17 +11,21 @@ nonisolated enum NotificationPlanner {
         let notification: PlannedNotification
     }
 
+    /// `petIDs` are the live pets; appointments of unknown pets are dropped, as in the Agenda.
     static func plan(
         tasks: [HouseholdTask],
         appointments: [Appointment],
         stockProducts: [StockProduct],
+        petIDs: Set<UUID>,
         now: Date,
         calendar: Calendar,
         settings: NotificationSettings
     ) -> [PlannedNotification] {
         guard settings.isEnabled else { return [] }
         let liveTasks = tasks.filter { $0.deletedAt == nil }
-        let upcoming = appointments.filter { $0.deletedAt == nil && $0.status == .upcoming && $0.date > now }
+        let upcoming = appointments.filter {
+            $0.deletedAt == nil && $0.status == .upcoming && $0.date > now && petIDs.contains($0.petId)
+        }
         let shoppingCount = stockProducts.filter { $0.deletedAt == nil && $0.isOnShoppingList }.count
 
         var entries: [Entry] = []

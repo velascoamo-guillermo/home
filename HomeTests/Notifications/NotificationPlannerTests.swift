@@ -25,8 +25,10 @@ import Foundation
         StockProduct(name: "Leche", level: on ? .out : .full, deletedAt: deleted ? .now : nil)
     }
     private func plan(tasks: [HouseholdTask] = [], appts: [Appointment] = [], stock: [StockProduct] = [],
+                      petIDs: Set<UUID>? = nil,
                       now: Date, settings: NotificationSettings? = nil) -> [PlannedNotification] {
         NotificationPlanner.plan(tasks: tasks, appointments: appts, stockProducts: stock,
+                                 petIDs: petIDs ?? Set(appts.map(\.petId)),
                                  now: now, calendar: cal, settings: settings ?? self.settings)
     }
     private func tasksText(_ n: Int) -> String { String(localized: "\(n) tasks", table: "Notifications") }
@@ -44,10 +46,11 @@ import Foundation
         #expect(plan(stock: [product(on: true)], now: now).isEmpty)
     }
 
-    @Test func overdueTaskCountsOnTodayOnly() {
+    @Test func overdueTaskCountsOnTodayOnly() throws {
         let result = plan(tasks: [task(due: d(2026, 9, 10))], now: now)
         #expect(result.map(\.id) == ["digest.2026-09-16"])
-        #expect(result[0].body == tasksText(1))
+        let first = try #require(result.first)
+        #expect(first.body == tasksText(1))
     }
 
     @Test func projectedRecurrenceCountsOnFutureDay() {
@@ -61,18 +64,20 @@ import Foundation
         #expect(result.last?.id == "digest.2026-09-22")
     }
 
-    @Test func digestFiresAtConfiguredTime() {
+    @Test func digestFiresAtConfiguredTime() throws {
         let custom = NotificationSettings(isEnabled: true, digestHour: 9, digestMinute: 5)
         let result = plan(tasks: [task(due: d(2026, 9, 17))], now: now, settings: custom)
-        #expect(result[0].trigger.hour == 9)
-        #expect(result[0].trigger.minute == 5)
-        #expect(result[0].trigger.day == 17)
+        let first = try #require(result.first)
+        #expect(first.trigger.hour == 9)
+        #expect(first.trigger.minute == 5)
+        #expect(first.trigger.day == 17)
     }
 
-    @Test func defaultDigestTimeIs0830() {
+    @Test func defaultDigestTimeIs0830() throws {
         let result = plan(tasks: [task(due: d(2026, 9, 17))], now: now)
-        #expect(result[0].trigger.hour == 8)
-        #expect(result[0].trigger.minute == 30)
+        let first = try #require(result.first)
+        #expect(first.trigger.hour == 8)
+        #expect(first.trigger.minute == 30)
     }
 
     @Test func todaysDigestIsSkippedOnceItsTimePassed() {
@@ -97,10 +102,11 @@ import Foundation
         #expect(result.isEmpty)
     }
 
-    @Test func deletedProductIsNotCounted() {
+    @Test func deletedProductIsNotCounted() throws {
         let result = plan(tasks: [task(due: d(2026, 9, 17))],
                           stock: [product(on: true), product(on: true, deleted: true)], now: now)
-        #expect(result[0].body == [tasksText(1), shopText(1)].joined(separator: " · "))
+        let first = try #require(result.first)
+        #expect(first.body == [tasksText(1), shopText(1)].joined(separator: " · "))
     }
 
     @Test func appointmentRemindsAt2000TheEveningBefore() {
@@ -117,13 +123,38 @@ import Foundation
         #expect(reminder?.body.contains("Vacuna") == true)
     }
 
-    @Test func pastCancelledAndDoneAppointmentsAreExcluded() {
+    @Test func cancelledAndDoneAppointmentsAreExcluded() {
         let result = plan(appts: [
-            appt(d(2026, 9, 15, 10)),
             appt(d(2026, 9, 18, 10), status: .cancelled),
             appt(d(2026, 9, 18, 11), status: .done),
         ], now: now)
         #expect(result.isEmpty)
+    }
+
+    // Deliberate divergence from the Agenda, which keeps an unfinished-but-elapsed appointment on its day.
+    @Test func appointmentEarlierTodayIsNotAnnouncedInTodaysDigest() throws {
+        let result = plan(tasks: [task(due: d(2026, 9, 16))],
+                          appts: [appt(d(2026, 9, 16, 6))], now: now)
+        let first = try #require(result.first)
+        #expect(first.id == "digest.2026-09-16")
+        #expect(first.body == tasksText(1))
+    }
+
+    @Test func appointmentsEarlierTodayAloneProduceNothing() {
+        #expect(plan(appts: [appt(d(2026, 9, 16, 6))], now: now).isEmpty)
+    }
+
+    @Test func appointmentWithMissingPetIsExcluded() {
+        let orphan = appt(d(2026, 9, 18, 10))
+        #expect(plan(appts: [orphan], petIDs: [], now: now).isEmpty)
+    }
+
+    @Test func spanishCatalogIsWired() throws {
+        let path = try #require(Bundle.main.path(forResource: "es", ofType: "lproj"))
+        let es = try #require(Bundle(path: path))
+        #expect(String(localized: "\(3) tasks", table: "Notifications", bundle: es) == "3 tareas")
+        #expect(String(localized: "\(1) tasks", table: "Notifications", bundle: es) == "1 tarea")
+        #expect(String(localized: "Today", table: "Notifications", bundle: es) == "Hoy")
     }
 
     @Test func appointmentWhoseEveHasPassedIsSkipped() {
@@ -155,22 +186,24 @@ import Foundation
         #expect(fires == fires.sorted())
     }
 
-    @Test func springForwardDigestStillFiresAt0830() {
+    @Test func springForwardDigestStillFiresAt0830() throws {
         let result = plan(tasks: [task(due: d(2027, 3, 28), every: 1)], now: d(2027, 3, 27, 7))
         let sunday = result.first { $0.id == "digest.2027-03-28" }
         #expect(sunday?.trigger.hour == 8)
         #expect(sunday?.trigger.minute == 30)
-        let fire = cal.date(from: sunday!.trigger)!
+        let trigger = try #require(sunday).trigger
+        let fire = try #require(cal.date(from: trigger))
         #expect(cal.component(.hour, from: fire) == 8)
         #expect(result.count == 6)
     }
 
-    @Test func fallBackDigestStillFiresAt0830() {
+    @Test func fallBackDigestStillFiresAt0830() throws {
         let result = plan(tasks: [task(due: d(2027, 10, 31), every: 1)], now: d(2027, 10, 30, 7))
         let sunday = result.first { $0.id == "digest.2027-10-31" }
         #expect(sunday?.trigger.hour == 8)
         #expect(sunday?.trigger.minute == 30)
-        let fire = cal.date(from: sunday!.trigger)!
+        let trigger = try #require(sunday).trigger
+        let fire = try #require(cal.date(from: trigger))
         #expect(cal.component(.hour, from: fire) == 8)
         #expect(cal.component(.minute, from: fire) == 30)
     }
