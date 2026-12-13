@@ -10,7 +10,9 @@ struct StockView: View {
     @State private var searchText = ""
 
     var body: some View {
-        Group {
+        let model = StockListModel(products: store.stockProducts, filter: filter,
+                                   category: category, query: searchText)
+        ZStack {
             if store.stockProducts.isEmpty {
                 ContentUnavailableView(
                     "No Stock",
@@ -20,10 +22,12 @@ struct StockView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .gradientCanvas()
             } else {
-                list(StockListModel(products: store.stockProducts, filter: filter,
-                                    category: category, query: searchText))
+                list(model)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stockSearchResults")
+        .accessibilityValue(SearchResultsValue.text(count: model.groups.reduce(0) { $0 + $1.products.count }))
         .navigationTitle("Stock")
         .inlineNavigationTitle()
         .iOSSearchable(text: $searchText, prompt: "Search stock")
