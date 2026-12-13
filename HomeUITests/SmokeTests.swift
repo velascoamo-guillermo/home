@@ -144,7 +144,8 @@ final class SmokeTests: XCTestCase {
         openHubScreen(app, row: "Stock")
         XCTAssertTrue(app.staticTexts["Fixture Milk"].waitForExistence(timeout: 10))
         assertSearchStaysDismissed(app, navTitle: "Stock", field: "Search stock",
-                                   typed: "Coffee", addButton: "Add product", visibleBefore: app.staticTexts["Fixture Milk"])
+                                   typed: "Coffee", addButton: "Add product", visibleBefore: app.staticTexts["Fixture Milk"],
+                                   resultsID: "stockSearchResults", expectedValue: "1 result")
     }
 
     func testMealsCatalogSearchStaysDismissedAfterClose() throws {
@@ -159,7 +160,8 @@ final class SmokeTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lentejas")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         assertSearchStaysDismissed(app, navTitle: "Catálogo", field: "Buscar meal",
-                                   typed: "zzz", addButton: "Nueva meal", visibleBefore: row)
+                                   typed: "Lent", addButton: "Nueva meal", visibleBefore: row,
+                                   resultsID: "mealCatalogSearchResults", expectedValue: "1 result")
     }
 
     /// Close/Cancel button (label varies by OS), scoped to the nav bar first so keyboard keys never match.
@@ -190,7 +192,8 @@ final class SmokeTests: XCTestCase {
     /// Waits for the rendered value instead of reading it immediately; retypes once if a keystroke was dropped.
     private func typeAndConfirm(_ text: String, into field: XCUIElement, cycle: Int) {
         field.typeText(text)
-        if waitFor(field, "value == %@", text as NSString, within: 5) { return }
+        // CI a11y snapshots can trail the rendered text by many seconds; retyping too early corrupts a correct field.
+        if waitFor(field, "value == %@", text as NSString, within: 20) { return }
         if let current = field.value as? String, !current.isEmpty {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
@@ -202,14 +205,19 @@ final class SmokeTests: XCTestCase {
     /// Regression for #110: dismissing drawer search must stay dismissed, and reopening must give a
     /// working field (placeholder, clear/close button and rendered text), 3 times in a row.
     private func assertSearchStaysDismissed(_ app: XCUIApplication, navTitle: String, field fieldName: String,
-                                            typed: String, addButton: String, visibleBefore: XCUIElement) {
+                                            typed: String, addButton: String, visibleBefore: XCUIElement,
+                                            resultsID: String, expectedValue: String) {
+        let results = app.descendants(matching: .any).matching(identifier: resultsID)
         for cycle in 1...3 {
             let field = app.searchFields[fieldName]
             XCTAssertTrue(field.waitForExistence(timeout: 5), "cycle \(cycle): field missing")
             focusSearchField(field, app: app, cycle: cycle)
             XCTAssertEqual(field.placeholderValue, fieldName, "cycle \(cycle): placeholder missing")
             typeAndConfirm(typed, into: field, cycle: cycle)
-            XCTAssertTrue(waitForDisappearance(visibleBefore, timeout: 10))
+            // CI evidence (run 49141586293): the a11y tree kept the filtered-out row for minutes, so wait on the result count the list exposes.
+            XCTAssertEqual(results.count, 1, "cycle \(cycle): \(resultsID) must match exactly one element")
+            XCTAssertTrue(waitForValue(results.firstMatch, expectedValue, timeout: 20),
+                          "cycle \(cycle): results value is \(String(describing: results.firstMatch.value)), expected '\(expectedValue)' after '\(typed)'")
 
             let clear = field.buttons["Clear text"]
             XCTAssertTrue(clear.waitForExistence(timeout: 5), "cycle \(cycle): clear button missing")

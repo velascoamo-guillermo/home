@@ -75,6 +75,7 @@ enum UITestSupport {
 
         let lentejas = Meal(title: "Lentejas")
         try? await store.addMeal(lentejas)
+        try? await store.addMeal(Meal(title: "Garbanzos"))
 
         let toby = Pet(name: "Toby", type: "Dog", breed: "Beagle")
         try? await store.addPet(toby)
