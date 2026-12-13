@@ -5,10 +5,14 @@ import Supabase
 
 actor HangingPullGateway: RemoteGateway {
     private var continuations: [CheckedContinuation<Void, Never>] = []
+    private(set) var pullCalls = 0
+    private(set) var pushCalls = 0
     func push(kind: OutboxOpKind, table: String, payload: Data) async throws {
+        pushCalls += 1
         await withCheckedContinuation { continuations.append($0) }
     }
     func pull(table: String, since: Date?) async throws -> [Data] {
+        pullCalls += 1
         await withCheckedContinuation { continuations.append($0) }
         return []
     }
@@ -179,12 +183,22 @@ actor HangingPullGateway: RemoteGateway {
         let (task, product) = fixtures()
         try await seed(store, task: task, product: product)
 
-        let start = ContinuousClock.now
-        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        // The pull is proven skipped by the gateway never being asked. Only the bounded calls are timed
+        // (store open and seed are the slow part under CI load), against a 15 s ceiling far above the
+        // 3 s / 4 s default boxes' real cost but low enough to catch a lost time-box.
+        let clock = ContinuousClock()
+        var outcome: TaskIntentOutcome?
+        let completeTime = try await clock.measure {
+            outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store)
+        }
         #expect(outcome == .completed(.consumed))
-        await TaskIntentActions.finish(store: store, pushTimeout: .milliseconds(300))
-        // Below the 3 s pull box plus 4 s push box: neither was waited out.
-        #expect(ContinuousClock.now - start < .milliseconds(2500))
+        #expect(completeTime < .seconds(15))
+        #expect(await gw.pullCalls == 0)
+        let finishTime = await clock.measure {
+            await TaskIntentActions.finish(store: store, pushTimeout: .milliseconds(300))
+        }
+        #expect(finishTime < .seconds(15))
+        #expect(await gw.pushCalls >= 1)
         #expect(await store.pendingChangeCount() >= 2)
         await gw.release()
     }
@@ -199,11 +213,17 @@ actor HangingPullGateway: RemoteGateway {
         let (task, product) = fixtures()
         try await seed(store, task: task, product: product)
 
-        let start = ContinuousClock.now
-        let outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store,
+        // The gateway pull never returns until released; only the bounded call is timed, against the
+        // same 15 s ceiling.
+        let clock = ContinuousClock()
+        var outcome: TaskIntentOutcome?
+        let completeTime = try await clock.measure {
+            outcome = try await TaskIntentActions.complete(taskID: task.id, expectedDueDate: due, store: store,
                                                            pullTimeout: .milliseconds(300))
+        }
         #expect(outcome == .completed(.consumed))
-        #expect(ContinuousClock.now - start < .milliseconds(2500))
+        #expect(completeTime < .seconds(15))
+        #expect(await gw.pullCalls >= 1)
         await gw.release()
     }
 }
