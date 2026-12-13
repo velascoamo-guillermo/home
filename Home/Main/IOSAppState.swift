@@ -14,6 +14,7 @@ final class IOSAppState {
             calendarFeed = UITestSupport.makeCalendarFeed()
         } else {
             store = SupabaseStore()
+            store.notificationScheduler = NotificationScheduler()
             calendarFeed = CalendarFeed(source: EventKitCalendarSource())
         }
     }

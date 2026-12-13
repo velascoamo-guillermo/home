@@ -57,6 +57,8 @@ final class SupabaseStore {
     private(set) var isHydrated = false
     var isObservingReconnect: Bool { reconnectTask != nil }
     let reachability = Reachability()
+    /// Set on iOS only; nil means notifications are off (macOS, #178).
+    var notificationScheduler: NotificationScheduler?
 
     init() {
         self.client = SupabaseClient(
@@ -115,6 +117,7 @@ final class SupabaseStore {
                 await seedBudgetIfNeeded()
                 if loadError == nil { WidgetSnapshotWriter.write(from: self) }
             }
+            await replanNotifications()
         } catch {
             loadError = error.localizedDescription
             isLoading = false
@@ -159,6 +162,13 @@ final class SupabaseStore {
         await syncAll()
         try? await hydrate()
         await seedBudgetIfNeeded()
+        await replanNotifications()
+    }
+
+    func replanNotifications() async {
+        await notificationScheduler?.replan(
+            tasks: householdTasks, appointments: appointments,
+            stockProducts: stockProducts, pets: pets)
     }
 
     func pendingChangeCount() async -> Int {
@@ -204,6 +214,7 @@ final class SupabaseStore {
                 await self.syncAll()
                 try? await self.hydrate()
                 await self.seedBudgetIfNeeded()
+                await self.replanNotifications()
             }
         }
     }
