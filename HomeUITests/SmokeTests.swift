@@ -190,7 +190,8 @@ final class SmokeTests: XCTestCase {
     /// Waits for the rendered value instead of reading it immediately; retypes once if a keystroke was dropped.
     private func typeAndConfirm(_ text: String, into field: XCUIElement, cycle: Int) {
         field.typeText(text)
-        if waitFor(field, "value == %@", text as NSString, within: 5) { return }
+        // CI a11y snapshots can trail the rendered text by many seconds; retyping too early corrupts a correct field.
+        if waitFor(field, "value == %@", text as NSString, within: 20) { return }
         if let current = field.value as? String, !current.isEmpty {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
@@ -209,7 +210,8 @@ final class SmokeTests: XCTestCase {
             focusSearchField(field, app: app, cycle: cycle)
             XCTAssertEqual(field.placeholderValue, fieldName, "cycle \(cycle): placeholder missing")
             typeAndConfirm(typed, into: field, cycle: cycle)
-            XCTAssertTrue(waitForDisappearance(visibleBefore, timeout: 10))
+            // CI evidence (run 49141586293): the screen already showed the filtered list while the a11y tree kept the old row for >10s.
+            XCTAssertTrue(waitForDisappearance(visibleBefore, timeout: 45), "cycle \(cycle): list not filtered by '\(typed)' (field value: \(String(describing: field.value)))")
 
             let clear = field.buttons["Clear text"]
             XCTAssertTrue(clear.waitForExistence(timeout: 5), "cycle \(cycle): clear button missing")
