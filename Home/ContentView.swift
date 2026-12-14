@@ -52,6 +52,7 @@ struct ContentView: View {
             }
             if new == .background && !UITestSupport.isActive && store.loadError == nil && !store.isLoading {
                 WidgetSnapshotWriter.write(from: store)
+                Task { await store.replanNotifications() }
                 CasitaShortcuts.updateAppShortcutParameters()
             }
         }

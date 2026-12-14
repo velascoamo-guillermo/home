@@ -436,6 +436,10 @@
 		ST00AA11BB22CC33DD44EE09 /* StockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ST00AA11BB22CC33DD44EE08 /* StockView.swift */; };
 		UR00AA11BB22CC33DD44EE01 /* UIImage+Resize.swift in Sources */ = {isa = PBXBuildFile; fileRef = UR00AA11BB22CC33DD44EE00 /* UIImage+Resize.swift */; };
 		UR00AA11BB22CC33DD44EE02 /* UIImageResizeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = UR00AA11BB22CC33DD44EE10 /* UIImageResizeTests.swift */; };
+		A17400000000000000000002 /* NotificationSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17400000000000000000001 /* NotificationSchedulerTests.swift */; };
+		A17400000000000000000004 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17400000000000000000003 /* NotificationScheduler.swift */; };
+		A17400000000000000000006 /* NotificationCenterProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17400000000000000000005 /* NotificationCenterProviding.swift */; };
+		A17400000000000000000008 /* SystemNotificationCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17400000000000000000007 /* SystemNotificationCenter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -886,6 +890,10 @@
 		ST00AA11BB22CC33DD44EE08 /* StockView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StockView.swift; sourceTree = "<group>"; };
 		UR00AA11BB22CC33DD44EE00 /* UIImage+Resize.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "UIImage+Resize.swift"; sourceTree = "<group>"; };
 		UR00AA11BB22CC33DD44EE10 /* UIImageResizeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UIImageResizeTests.swift; sourceTree = "<group>"; };
+		A17400000000000000000001 /* NotificationSchedulerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationSchedulerTests.swift; sourceTree = "<group>"; };
+		A17400000000000000000003 /* NotificationScheduler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
+		A17400000000000000000005 /* NotificationCenterProviding.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationCenterProviding.swift; sourceTree = "<group>"; };
+		A17400000000000000000007 /* SystemNotificationCenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SystemNotificationCenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1287,6 +1295,9 @@
 			isa = PBXGroup;
 			children = (
 				C5CA61CB9066C6A64D411193 /* NotificationPlanner.swift */,
+				A17400000000000000000007 /* SystemNotificationCenter.swift */,
+				A17400000000000000000005 /* NotificationCenterProviding.swift */,
+				A17400000000000000000003 /* NotificationScheduler.swift */,
 				845E048572ECF4792FEFBA96 /* NotificationSettings.swift */,
 				F11A51CABA372A2673177A5A /* PlannedNotification.swift */,
 			);
@@ -1483,6 +1494,7 @@
 			isa = PBXGroup;
 			children = (
 				FEF9432C6E313AB3D98297A2 /* NotificationPlannerTests.swift */,
+				A17400000000000000000001 /* NotificationSchedulerTests.swift */,
 			);
 			name = Notifications;
 			path = Notifications;
@@ -2338,6 +2350,9 @@
 				845DD1C884F908CB6DD9DCE5 /* UndoName.swift in Sources */,
 				DF2467BF2E24AD59F9C0B474 /* TaskIntentActions.swift in Sources */,
 				6F598DBBCACFCD335CAE7940 /* NotificationPlanner.swift in Sources */,
+				A17400000000000000000008 /* SystemNotificationCenter.swift in Sources */,
+				A17400000000000000000006 /* NotificationCenterProviding.swift in Sources */,
+				A17400000000000000000004 /* NotificationScheduler.swift in Sources */,
 				07B685F1255D374C9FE26572 /* NotificationSettings.swift in Sources */,
 				47B4653AC8C992C9E3789CE7 /* PlannedNotification.swift in Sources */,
 				ACD8CE214159942281F73FED /* SearchResultsValue.swift in Sources */,
@@ -2514,6 +2529,7 @@
 				A8F544EFA521FD351A8AD4D4 /* AppShortcutsCatalogTests.swift in Sources */,
 				FD5C60B4AC90C239A3AF61DC /* TaskIntentActionsTests.swift in Sources */,
 				11D3C845A4068DC5D1A85AEF /* NotificationPlannerTests.swift in Sources */,
+				A17400000000000000000002 /* NotificationSchedulerTests.swift in Sources */,
 				C63837EC19E459E309D93E67 /* SearchResultsValueTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
