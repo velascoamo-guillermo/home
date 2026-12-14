@@ -9,8 +9,10 @@ struct MacSettingsView: View {
     var body: some View {
         TabView(selection: $pane) {
             ForEach(MacSettingsPane.allCases, id: \.self) { pane in
-                Tab(pane.title, systemImage: pane.systemImage, value: pane) {
+                Tab(value: pane) {
                     content(for: pane)
+                } label: {
+                    Label { pane.label } icon: { Image(systemName: pane.systemImage) }
                 }
             }
         }

@@ -66,4 +66,27 @@ import Foundation
         await prefs.setMasterEnabled(true)
         #expect(NotificationPreferences(defaults: d, center: FakeCenter(), masterDefault: false).masterEnabled)
     }
+
+    @Test(arguments: [NotificationAuthorization.notDetermined, .provisional])
+    func masterOffNeverRequestsAuthorizationFromAnyEntryPoint(status: NotificationAuthorization) async throws {
+        let center = FakeCenter()
+        center.status = status
+        let (store, prefs) = await rig(masterDefault: false, center: center)
+        let t = dueSoon()
+        try await store.addTask(t)
+        await prefs.setTaskReminder(t.id, on: true)
+        await prefs.setDigestEnabled(true)
+        await prefs.setRemindersEnabled(true)
+        #expect(center.fullRequests == 0)
+        #expect(center.pending.isEmpty)
+    }
+
+    @Test func taskOptInIsOfferedOnlyWhenMasterAndRemindersAreOn() async {
+        let prefs = NotificationPreferences(defaults: defaults(), center: FakeCenter(), masterDefault: false)
+        #expect(!prefs.canOptInTasks)
+        await prefs.setMasterEnabled(true)
+        #expect(prefs.canOptInTasks)
+        await prefs.setRemindersEnabled(false)
+        #expect(!prefs.canOptInTasks)
+    }
 }

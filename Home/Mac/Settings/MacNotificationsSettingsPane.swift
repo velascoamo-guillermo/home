@@ -68,7 +68,7 @@ struct MacNotificationsSettingsPane: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Notifications are off", tableName: "Notifications")
                 .font(.headline)
-            Text("Turn them on in Settings to get the daily summary and appointment reminders.", tableName: "Notifications")
+            Text("Turn them on in System Settings to get the daily summary and appointment reminders.", tableName: "Notifications")
                 .foregroundStyle(Palette.inkSecondary)
             Button(SystemSettingsURL.openButtonTitle) {
                 if let url = SystemSettingsURL.notificationSettings { openURL(url) }

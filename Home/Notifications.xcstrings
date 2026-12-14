@@ -204,6 +204,20 @@
         }
       }
     },
+    "Notifications pane title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Avisos" } }
+      }
+    },
+    "Turn them on in System Settings to get the daily summary and appointment reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn them on in System Settings to get the daily summary and appointment reminders." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actívalos en Ajustes del Sistema para recibir el resumen diario y los recordatorios de citas." } }
+      }
+    },
     "Turn them on in Settings to get the daily summary and appointment reminders.": {
       "extractionState": "manual",
       "localizations": {

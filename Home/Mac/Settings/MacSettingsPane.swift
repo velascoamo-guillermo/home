@@ -1,4 +1,6 @@
 #if os(macOS)
+import SwiftUI
+
 enum MacSettingsPane: String, CaseIterable {
     case calendars, sync, notifications
 
@@ -7,6 +9,14 @@ enum MacSettingsPane: String, CaseIterable {
         case .calendars: "Calendars"
         case .sync:      "Sync"
         case .notifications: "Notifications"
+        }
+    }
+
+    var label: Text {
+        switch self {
+        case .calendars: Text("Calendars")
+        case .sync:      Text("Sync")
+        case .notifications: Text("Notifications pane title", tableName: "Notifications")
         }
     }
 

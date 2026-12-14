@@ -62,6 +62,10 @@ final class NotificationPreferences {
                                                         digestHour: digestHour, digestMinute: digestMinute)
     }
 
+    /// Whether per-task reminder entry points should show: the master switch is off on the Mac by default, and a
+    /// toggle there would otherwise ask for permission and then schedule nothing.
+    var canOptInTasks: Bool { masterEnabled && remindersEnabled }
+
     var activeTaskReminderIDs: Set<UUID> { masterEnabled ? taskReminderIDs : [] }
 
     var showsDigestCard: Bool {
@@ -134,7 +138,7 @@ final class NotificationPreferences {
     /// full alert grant; denied stays denied and the Settings row points at system Settings.
     private func applyChange(upgrading: Bool) async {
         await refreshAuthorization()
-        if upgrading, authorization == .provisional || authorization == .notDetermined {
+        if upgrading, masterEnabled, authorization == .provisional || authorization == .notDetermined {
             _ = await center.requestAuthorization()
             await refreshAuthorization()
         }
