@@ -18,9 +18,24 @@ import Foundation
     @Test("button title names the settings app people will land in")
     func buttonTitle() {
         #if os(macOS)
-        #expect(SystemSettingsURL.openButtonTitle == "Open System Settings")
+        #expect(resolved(in: "en") == "Open System Settings")
         #else
-        #expect(SystemSettingsURL.openButtonTitle == "Open Settings")
+        #expect(resolved(in: "en") == "Open Settings")
         #endif
+    }
+
+    @Test("button title is localized in Spanish")
+    func buttonTitleSpanish() {
+        #if os(macOS)
+        #expect(resolved(in: "es") == "Abrir Ajustes del Sistema")
+        #else
+        #expect(resolved(in: "es") == "Abrir Ajustes")
+        #endif
+    }
+
+    private func resolved(in identifier: String) -> String {
+        var resource = SystemSettingsURL.openButtonTitle
+        resource.locale = Locale(identifier: identifier)
+        return String(localized: resource)
     }
 }
