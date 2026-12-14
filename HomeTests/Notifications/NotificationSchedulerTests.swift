@@ -3,12 +3,14 @@ import Foundation
 @testable import Casita
 
 @MainActor
-private final class FakeCenter: NotificationCenterProviding {
+final class FakeCenter: NotificationCenterProviding {
     var status: NotificationAuthorization = .authorized
     var pending: [PlannedNotification] = []
     private(set) var added: [PlannedNotification] = []
     private(set) var removedIDs: [String] = []
     private(set) var provisionalRequests = 0
+    private(set) var fullRequests = 0
+    var grantsFull = true
 
     var callCount: Int { added.count + removedIDs.count }
 
@@ -17,6 +19,11 @@ private final class FakeCenter: NotificationCenterProviding {
         provisionalRequests += 1
         status = .provisional
         return true
+    }
+    func requestAuthorization() async -> Bool {
+        fullRequests += 1
+        if grantsFull { status = .authorized }
+        return grantsFull
     }
     func pendingNotifications() async -> [PlannedNotification] { pending }
     func add(_ notification: PlannedNotification) async {
@@ -133,5 +140,65 @@ private final class FakeCenter: NotificationCenterProviding {
         await replan(scheduler, appts: [appt(kira, at: d(2026, 9, 18, 10))], pets: [kira])
         #expect(center.callCount == 0)
         #expect(center.provisionalRequests == 0)
+    }
+
+    @Test func disablingDigestRemovesEveryDigestImmediately() async {
+        let center = FakeCenter()
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        let kira = pet()
+        let tasks = [HouseholdTask(title: "Regar", intervalDays: 1, nextDueDate: d(2026, 9, 16))]
+        let appts = [appt(kira, at: d(2026, 9, 18, 10))]
+        await replan(scheduler, tasks: tasks, appts: appts, pets: [kira])
+        #expect(center.pending.filter { $0.id.hasPrefix("digest.") }.count == 7)
+        await scheduler.replan(tasks: tasks, appointments: appts, stockProducts: [], pets: [kira], now: now,
+                               calendar: cal, settings: NotificationSettings(isEnabled: false))
+        #expect(!center.pending.contains { $0.id.hasPrefix("digest.") })
+        #expect(center.pending.contains { $0.id.hasPrefix("appt.") })
+    }
+
+    @Test func disablingRemindersKeepsDigestsAndRemovesAppointmentEves() async {
+        let center = FakeCenter()
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        let kira = pet()
+        let tasks = [HouseholdTask(title: "Regar", intervalDays: 1, nextDueDate: d(2026, 9, 16))]
+        let appts = [appt(kira, at: d(2026, 9, 18, 10))]
+        await replan(scheduler, tasks: tasks, appts: appts, pets: [kira])
+        await scheduler.replan(tasks: tasks, appointments: appts, stockProducts: [], pets: [kira], now: now,
+                               calendar: cal, settings: NotificationSettings(remindersEnabled: false))
+        #expect(!center.pending.contains { $0.id.hasPrefix("appt.") })
+        #expect(center.pending.filter { $0.id.hasPrefix("digest.") }.count == 7)
+    }
+
+    @Test func changingTheTimeReplansEveryDigest() async {
+        let center = FakeCenter()
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        let kira = pet()
+        let tasks = [HouseholdTask(title: "Regar", intervalDays: 1, nextDueDate: d(2026, 9, 16))]
+        await replan(scheduler, tasks: tasks, pets: [kira])
+        await scheduler.replan(tasks: tasks, appointments: [], stockProducts: [], pets: [kira], now: now,
+                               calendar: cal, settings: NotificationSettings(digestHour: 9, digestMinute: 15))
+        let digests = center.pending.filter { $0.id.hasPrefix("digest.") }
+        #expect(digests.count == 7)
+        #expect(digests.allSatisfy { $0.trigger.hour == 9 && $0.trigger.minute == 15 })
+    }
+
+    @Test func disablingEverythingNeverPromptsForPermission() async {
+        let center = FakeCenter()
+        center.status = .notDetermined
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        await scheduler.replan(tasks: [], appointments: [], stockProducts: [], pets: [], now: now, calendar: cal,
+                               settings: NotificationSettings(isEnabled: false, remindersEnabled: false))
+        #expect(center.provisionalRequests == 0)
+    }
+
+    @Test func deniedStillRemovesPendingWhenEverythingIsOff() async {
+        let center = FakeCenter()
+        center.status = .denied
+        center.pending = [PlannedNotification(id: "digest.2026-09-17", title: "t", body: "b",
+                                              trigger: DateComponents(hour: 8), category: nil, userInfo: [:])]
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        await scheduler.replan(tasks: [], appointments: [], stockProducts: [], pets: [], now: now, calendar: cal,
+                               settings: NotificationSettings(isEnabled: false, remindersEnabled: false))
+        #expect(center.pending.isEmpty)
     }
 }

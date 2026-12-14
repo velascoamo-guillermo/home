@@ -21,7 +21,7 @@ nonisolated enum NotificationPlanner {
         calendar: Calendar,
         settings: NotificationSettings
     ) -> [PlannedNotification] {
-        guard settings.isEnabled else { return [] }
+        guard settings.isEnabled || settings.remindersEnabled else { return [] }
         let liveTasks = tasks.filter { $0.deletedAt == nil }
         let upcoming = appointments.filter {
             $0.deletedAt == nil && $0.status == .upcoming && $0.date > now && petIDs.contains($0.petId)
@@ -30,14 +30,16 @@ nonisolated enum NotificationPlanner {
 
         var entries: [Entry] = []
         let today = calendar.startOfDay(for: now)
-        for offset in 0..<digestDays {
+        for offset in 0..<(settings.isEnabled ? digestDays : 0) {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today),
                   let entry = digest(on: day, today: today, now: now, calendar: calendar, settings: settings,
                                      tasks: liveTasks, appointments: upcoming, shoppingCount: shoppingCount)
             else { continue }
             entries.append(entry)
         }
-        entries += upcoming.compactMap { reminder(for: $0, now: now, calendar: calendar) }
+        if settings.remindersEnabled {
+            entries += upcoming.compactMap { reminder(for: $0, now: now, calendar: calendar) }
+        }
 
         return entries
             .sorted { ($0.fireDate, $0.notification.id) < ($1.fireDate, $1.notification.id) }

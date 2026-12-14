@@ -126,6 +126,116 @@
           }
         }
       }
+    },
+    "A short summary of what is planned for today.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un resumen corto de lo que hay planeado para hoy."
+          }
+        }
+      }
+    },
+    "Daily summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen diario"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        }
+      }
+    },
+    "Notices": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos"
+          }
+        }
+      }
+    },
+    "Notifications are off": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los avisos están desactivados"
+          }
+        }
+      }
+    },
+    "Remind me of appointments": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar citas"
+          }
+        }
+      }
+    },
+    "Summary time": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora del resumen"
+          }
+        }
+      }
+    },
+    "Turn them on in Settings to get the daily summary and appointment reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actívalos en Ajustes para recibir el resumen diario y los recordatorios de citas."
+          }
+        }
+      }
+    },
+    "Want a heads-up every morning?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Te aviso cada mañana?"
+          }
+        }
+      }
+    },
+    "Yes, notify me": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, avísame"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

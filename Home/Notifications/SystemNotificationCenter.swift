@@ -22,6 +22,10 @@ final class SystemNotificationCenter: NotificationCenterProviding {
         (try? await center.requestAuthorization(options: [.alert, .sound, .badge, .provisional])) ?? false
     }
 
+    func requestAuthorization() async -> Bool {
+        (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+    }
+
     func pendingNotifications() async -> [PlannedNotification] {
         await center.pendingNotificationRequests().compactMap { request in
             guard let trigger = request.trigger as? UNCalendarNotificationTrigger else { return nil }

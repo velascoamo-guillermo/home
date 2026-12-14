@@ -4,6 +4,7 @@ import SwiftUI
 struct AgendaView: View {
     @Environment(SupabaseStore.self) private var store
     @Environment(CalendarFeed.self) private var feed
+    @Environment(NotificationPreferences.self) private var notificationPrefs
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -28,6 +29,12 @@ struct AgendaView: View {
                     )
                     WeekStripView(selectedDay: $selectedDay, today: today) { date in
                         AgendaBuilder.dotCount(day: date, today: today, calendar: calendar, input: input)
+                    }
+                    if notificationPrefs.showsDigestCard {
+                        DigestPromptCard(
+                            onAccept: { Task { await notificationPrefs.acceptDigestCard() } },
+                            onDismiss: { notificationPrefs.dismissDigestCard() }
+                        )
                     }
                     if feed.showsBanner {
                         CalendarAccessBanner(
@@ -68,6 +75,7 @@ struct AgendaView: View {
             .sheet(item: $editingTask) { task in HouseholdTaskSheet(existing: task) }
             .outOfStockAlert($outOfStock)
         }
+        .task { await notificationPrefs.refreshAuthorization() }
         .task(id: AgendaWeek.fetchInterval(containing: selectedDay, calendar: calendar)) {
             await feed.load(interval: AgendaWeek.fetchInterval(containing: selectedDay, calendar: calendar))
         }
@@ -154,4 +162,5 @@ struct AgendaView: View {
     AgendaView()
         .environment(SupabaseStore())
         .environment(CalendarFeed(source: FakeCalendarSource.uiTestFixture()))
+        .environment(NotificationPreferences(center: UITestNotificationCenter()))
 }

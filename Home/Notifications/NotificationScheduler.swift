@@ -23,11 +23,12 @@ final class NotificationScheduler {
         settings: NotificationSettings = NotificationSettings()
     ) async {
         guard !isDisabled else { return }
-        guard await ensureAuthorization() else { return }
         let planned = NotificationPlanner.plan(
             tasks: tasks, appointments: appointments, stockProducts: stockProducts,
             petIDs: Set(pets.lazy.filter { $0.deletedAt == nil }.map(\.id)),
             now: now, calendar: calendar, settings: settings)
+        // Nothing to schedule must still clear what is pending, and must never prompt.
+        if !planned.isEmpty, !(await ensureAuthorization()) { return }
         let pending = await center.pendingNotifications()
         let pendingByID = Dictionary(pending.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
         let plannedIDs = Set(planned.map(\.id))
