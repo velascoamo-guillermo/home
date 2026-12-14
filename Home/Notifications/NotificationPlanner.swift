@@ -19,7 +19,8 @@ nonisolated enum NotificationPlanner {
         petIDs: Set<UUID>,
         now: Date,
         calendar: Calendar,
-        settings: NotificationSettings
+        settings: NotificationSettings,
+        taskReminderIDs: Set<UUID> = []
     ) -> [PlannedNotification] {
         guard settings.isEnabled || settings.remindersEnabled else { return [] }
         let liveTasks = tasks.filter { $0.deletedAt == nil }
@@ -39,6 +40,8 @@ nonisolated enum NotificationPlanner {
         }
         if settings.remindersEnabled {
             entries += upcoming.compactMap { reminder(for: $0, now: now, calendar: calendar) }
+            entries += liveTasks.filter { taskReminderIDs.contains($0.id) }
+                .compactMap { taskReminder(for: $0, today: today, now: now, calendar: calendar, settings: settings) }
         }
 
         return entries
@@ -89,6 +92,25 @@ nonisolated enum NotificationPlanner {
             trigger: triggerComponents(for: fire, calendar: calendar),
             category: "appointment",
             userInfo: ["kind": "appointment", "appointmentId": appointment.id.uuidString]
+        ))
+    }
+
+    /// Next occurrence only: its due day, or today when overdue. Later repeats are planned
+    /// again after the task is completed or snoozed.
+    private static func taskReminder(
+        for task: HouseholdTask, today: Date, now: Date, calendar: Calendar, settings: NotificationSettings
+    ) -> Entry? {
+        let day = max(calendar.startOfDay(for: task.nextDueDate), today)
+        guard let fire = calendar.date(bySettingHour: settings.digestHour, minute: settings.digestMinute,
+                                       second: 0, of: day), fire > now else { return nil }
+        return Entry(fireDate: fire, notification: PlannedNotification(
+            id: "task.\(task.id.uuidString)",
+            title: task.title,
+            body: String(localized: "Due today", table: "Notifications"),
+            trigger: triggerComponents(for: fire, calendar: calendar),
+            category: TaskNotificationCategory.identifier,
+            userInfo: ["kind": "task", "taskId": task.id.uuidString,
+                       "occurrence": String(Int(task.nextDueDate.timeIntervalSince1970))]
         ))
     }
 

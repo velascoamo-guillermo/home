@@ -170,7 +170,8 @@ final class SupabaseStore {
         await notificationScheduler?.replan(
             tasks: householdTasks, appointments: appointments,
             stockProducts: stockProducts, pets: pets,
-            settings: notificationPreferences?.settings ?? NotificationSettings())
+            settings: notificationPreferences?.settings ?? NotificationSettings(),
+            taskReminderIDs: notificationPreferences?.taskReminderIDs ?? [])
     }
 
     func pendingChangeCount() async -> Int {
@@ -191,6 +192,7 @@ final class SupabaseStore {
         clinicalEntries = try await local.fetchAll(ClinicalEntry.self)
         events          = try await local.fetchAll(PetEvent.self)
         householdTasks  = try await local.fetchAll(HouseholdTask.self)
+        notificationPreferences?.pruneTaskReminders(keeping: Set(householdTasks.lazy.filter { $0.deletedAt == nil }.map(\.id)))
         customSections  = try await local.fetchAll(TaskSection.self)
         stockProducts   = try await local.fetchAll(StockProduct.self)
         meals           = try await local.fetchAll(Meal.self)
@@ -564,7 +566,9 @@ final class SupabaseStore {
     func deleteTask(_ task: HouseholdTask) async throws {
         try await _local?.softDelete(task, enqueue: true)
         householdTasks.removeAll { $0.id == task.id }
+        notificationPreferences?.pruneTaskReminders(keeping: Set(householdTasks.map(\.id)))
         await _sync?.sync(tables: [HouseholdTask.tableName])
+        await replanNotifications()
     }
 
     // MARK: - Stock

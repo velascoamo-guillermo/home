@@ -17,8 +17,10 @@ struct HouseholdTaskSheet: View {
     @State private var notes = ""
     @State private var productId: UUID? = nil
     @State private var showSectionPicker = false
+    @State private var remindMe = false
 
     private var isEditing: Bool { existing != nil }
+    private var reminders: NotificationPreferences? { store.notificationPreferences }
 
     init(existing: HouseholdTask? = nil) {
         self.existing = existing
@@ -72,6 +74,16 @@ struct HouseholdTaskSheet: View {
                     )
                 }
 
+                if reminders != nil {
+                    Section {
+                        Toggle(isOn: $remindMe) {
+                            Label { Text("Remind me", tableName: "Notifications") } icon: { Image(systemName: "bell") }
+                        }
+                    } footer: {
+                        Text("Notifies this device on the due date at the daily summary time.", tableName: "Notifications")
+                    }
+                }
+
                 Section("Linked product") {
                     Picker("Product", selection: $productId) {
                         Text("None").tag(UUID?.none)
@@ -101,6 +113,9 @@ struct HouseholdTaskSheet: View {
             }
             .sheet(isPresented: $showSectionPicker) {
                 TaskSectionPicker(selectedSection: $section, selectedSectionId: $sectionId)
+            }
+            .onAppear {
+                if let existing { remindMe = reminders?.isTaskReminderOn(existing.id) ?? false }
             }
             .onChange(of: intervalValue) { syncDerivedDueDate() }
             .onChange(of: intervalUnit) { syncDerivedDueDate() }
@@ -145,6 +160,9 @@ struct HouseholdTaskSheet: View {
                 try? await store.updateTask(task)
             } else {
                 try? await store.addTask(task)
+            }
+            if let reminders, reminders.isTaskReminderOn(task.id) != remindMe {
+                await reminders.setTaskReminder(task.id, on: remindMe)
             }
             dismiss()
         }
