@@ -14,11 +14,21 @@ enum SystemSettingsURL {
         #endif
     }
 
-    static var openButtonTitle: String {
+    /// Where people re-enable notifications: the app's notification page on iOS,
+    /// System Settings ▸ Notifications on macOS.
+    static var notificationSettings: URL? {
         #if os(macOS)
-        "Open System Settings"
+        URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")
         #else
-        "Open Settings"
+        URL(string: UIApplication.openNotificationSettingsURLString)
+        #endif
+    }
+
+    static var openButtonTitle: LocalizedStringResource {
+        #if os(macOS)
+        LocalizedStringResource("Open System Settings", table: "Notifications")
+        #else
+        LocalizedStringResource("Open Settings", table: "Notifications")
         #endif
     }
 }

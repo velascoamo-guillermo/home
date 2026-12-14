@@ -60,7 +60,7 @@ struct NotificationsSettingsSection: View {
                 .font(.footnote)
                 .foregroundStyle(Palette.inkSecondary)
             Button(SystemSettingsURL.openButtonTitle) {
-                if let url = SystemSettingsURL.calendarPrivacy { openURL(url) }
+                if let url = SystemSettingsURL.notificationSettings { openURL(url) }
             }
             .buttonStyle(.borderless)
         }

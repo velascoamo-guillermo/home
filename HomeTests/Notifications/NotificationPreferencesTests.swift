@@ -77,6 +77,16 @@ import Foundation
         #expect(replans == 3)
     }
 
+    @Test func replanSeesTheNewSettingsAlready() async {
+        let prefs = make(FakeCenter(), defaults())
+        var seen: [NotificationSettings] = []
+        prefs.onChange = { seen.append(prefs.settings) }
+        await prefs.setDigestTime(hour: 9, minute: 15)
+        await prefs.setDigestEnabled(false)
+        #expect(seen.first == NotificationSettings(isEnabled: true, remindersEnabled: true, digestHour: 9, digestMinute: 15))
+        #expect(seen.last?.isEnabled == false)
+    }
+
     @Test func cardShowsForProvisionalAndNotDeterminedOnly() async {
         for (status, shows) in [(NotificationAuthorization.notDetermined, true), (.provisional, true),
                                 (.authorized, false), (.denied, false)] {

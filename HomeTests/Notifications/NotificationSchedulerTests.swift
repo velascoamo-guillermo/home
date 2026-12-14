@@ -11,6 +11,16 @@ final class FakeCenter: NotificationCenterProviding {
     private(set) var provisionalRequests = 0
     private(set) var fullRequests = 0
     var grantsFull = true
+    /// When set, the next `pendingNotifications()` call suspends until `releaseGate()`.
+    var gatesNextPendingRead = false
+    private(set) var isGateHeld = false
+    private var gate: CheckedContinuation<Void, Never>?
+
+    func releaseGate() {
+        gate?.resume()
+        gate = nil
+        isGateHeld = false
+    }
 
     var callCount: Int { added.count + removedIDs.count }
 
@@ -25,7 +35,15 @@ final class FakeCenter: NotificationCenterProviding {
         if grantsFull { status = .authorized }
         return grantsFull
     }
-    func pendingNotifications() async -> [PlannedNotification] { pending }
+    func pendingNotifications() async -> [PlannedNotification] {
+        let snapshot = pending
+        if gatesNextPendingRead {
+            gatesNextPendingRead = false
+            isGateHeld = true
+            await withCheckedContinuation { gate = $0 }
+        }
+        return snapshot
+    }
     func add(_ notification: PlannedNotification) async {
         added.append(notification)
         pending.removeAll { $0.id == notification.id }
@@ -130,6 +148,38 @@ final class FakeCenter: NotificationCenterProviding {
         await replan(scheduler, appts: [appt(kira, at: d(2026, 9, 18, 10))], pets: [kira])
         #expect(center.provisionalRequests == 1)
         #expect(!center.pending.isEmpty)
+    }
+
+    @Test func deniedRemovesStalePendingButAddsNothing() async {
+        let center = FakeCenter()
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        let kira = pet()
+        let a = appt(kira, at: d(2026, 9, 18, 10))
+        await replan(scheduler, appts: [a], pets: [kira])
+        #expect(!center.pending.isEmpty)
+        center.status = .denied
+        let b = appt(kira, at: d(2026, 9, 19, 10))
+        let addsBefore = center.added.count
+        await replan(scheduler, appts: [b], pets: [kira])
+        #expect(!center.pending.contains { $0.id == "appt.\(a.id.uuidString)" })
+        #expect(center.added.count == addsBefore)
+    }
+
+    @Test func overlappingReplansEndAtTheLatestPlan() async {
+        let center = FakeCenter()
+        let scheduler = NotificationScheduler(center: center, isDisabled: false)
+        let kira = pet()
+        let a = appt(kira, at: d(2026, 9, 18, 10))
+        let b = appt(kira, at: d(2026, 9, 19, 10))
+        center.gatesNextPendingRead = true
+        let first = Task { await replan(scheduler, appts: [a], pets: [kira]) }
+        while !center.isGateHeld { await Task.yield() }
+        let second = Task { await replan(scheduler, appts: [b], pets: [kira]) }
+        for _ in 0..<50 { await Task.yield() }
+        center.releaseGate()
+        await first.value
+        await second.value
+        #expect(center.pending.filter { $0.id.hasPrefix("appt.") }.map(\.id) == ["appt.\(b.id.uuidString)"])
     }
 
     @Test func deniedSchedulesNothing() async {

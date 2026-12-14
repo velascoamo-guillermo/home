@@ -83,6 +83,7 @@ struct AgendaView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            Task { await notificationPrefs.refreshAuthorization() }
             refreshToday()
             Task { await feed.reload() }
         }

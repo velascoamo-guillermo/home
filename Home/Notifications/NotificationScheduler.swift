@@ -13,6 +13,11 @@ final class NotificationScheduler {
         self.isDisabled = isDisabled
     }
 
+    private var generation = 0
+    private var tail: Task<Void, Never>?
+
+    /// Replans run one at a time. A replan queued behind a running one is dropped if a
+    /// newer one arrives before it starts, so the system always ends at the latest plan.
     func replan(
         tasks: [HouseholdTask],
         appointments: [Appointment],
@@ -23,18 +28,37 @@ final class NotificationScheduler {
         settings: NotificationSettings = NotificationSettings()
     ) async {
         guard !isDisabled else { return }
+        generation += 1
+        let mine = generation
+        let previous = tail
+        let task = Task {
+            await previous?.value
+            guard mine == generation else { return }
+            await apply(tasks: tasks, appointments: appointments, stockProducts: stockProducts,
+                        pets: pets, now: now, calendar: calendar, settings: settings)
+        }
+        tail = task
+        await task.value
+    }
+
+    private func apply(
+        tasks: [HouseholdTask], appointments: [Appointment], stockProducts: [StockProduct],
+        pets: [Pet], now: Date, calendar: Calendar, settings: NotificationSettings
+    ) async {
         let planned = NotificationPlanner.plan(
             tasks: tasks, appointments: appointments, stockProducts: stockProducts,
             petIDs: Set(pets.lazy.filter { $0.deletedAt == nil }.map(\.id)),
             now: now, calendar: calendar, settings: settings)
-        // Nothing to schedule must still clear what is pending, and must never prompt.
-        if !planned.isEmpty, !(await ensureAuthorization()) { return }
+        // Nothing to schedule must never prompt. Removal needs no permission, so stale
+        // requests are cleared even when adding is not allowed.
+        let canAdd = planned.isEmpty ? true : await ensureAuthorization()
         let pending = await center.pendingNotifications()
         let pendingByID = Dictionary(pending.map { ($0.id, $0) }, uniquingKeysWith: { $1 })
         let plannedIDs = Set(planned.map(\.id))
 
         let stale = pending.map(\.id).filter { !plannedIDs.contains($0) }
         if !stale.isEmpty { await center.remove(ids: stale) }
+        guard canAdd else { return }
         for notification in planned where pendingByID[notification.id] != notification {
             await center.add(notification)
         }
