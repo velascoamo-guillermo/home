@@ -4,9 +4,9 @@ import Testing
 
 @Suite("Mac settings") @MainActor struct MacSettingsTests {
 
-    @Test("panes are titled for the window title and ordered Calendars, Sync")
+    @Test("panes are titled for the window title and ordered Calendars, Sync, Notifications")
     func panes() {
-        #expect(MacSettingsPane.allCases.map(\.title) == ["Calendars", "Sync"])
+        #expect(MacSettingsPane.allCases.map(\.title) == ["Calendars", "Sync", "Notifications"])
         #expect(MacSettingsPane(rawValue: "sync") == .sync)
     }
 

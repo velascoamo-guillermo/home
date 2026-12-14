@@ -21,6 +21,7 @@ struct MacScenes: Scene {
             MacSettingsView()
                 .environment(app.store)
                 .environment(app.calendarFeed)
+                .environment(app.notificationPreferences)
                 .preferredColorScheme(UITestSupport.forcedColorScheme())
         }
 

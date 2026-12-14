@@ -115,6 +115,26 @@ final class MacSmokeTests: XCTestCase {
         XCTAssertTrue(waitForTitle(settings, "Sync", timeout: 10))
     }
 
+    func testNotificationsPaneIsOffByDefaultAndShowsOptionsWhenOn() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 15))
+        app.typeKey(",", modifierFlags: .command)
+        let settings = settingsWindow(app)
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.toolbars.buttons["Notifications"].click()
+        XCTAssertTrue(waitForTitle(settings, "Notifications", timeout: 10))
+        let master = settings.checkBoxes["macNotificationsToggle"]
+        XCTAssertTrue(master.waitForExistence(timeout: 10))
+        XCTAssertEqual(master.value as? Int, 0)
+        XCTAssertTrue(settings.staticTexts["macNotificationsFooter"].exists)
+        XCTAssertFalse(settings.checkBoxes["digestToggle"].exists)
+        attachScreenshot(of: settings, named: "settings-notifications-off")
+        master.click()
+        XCTAssertTrue(settings.checkBoxes["digestToggle"].waitForExistence(timeout: 10))
+        XCTAssertTrue(settings.checkBoxes["remindersToggle"].exists)
+        attachScreenshot(of: settings, named: "settings-notifications-on")
+    }
+
     func testSettingsRestoresLastPaneWithinSession() throws {
         // Cross-launch restore is deliberately defeated: UI-test mode resets the stored pane at
         // launch (UITestSupport.resetMacSettingsPane) so every test starts on Calendars.

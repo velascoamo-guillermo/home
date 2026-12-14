@@ -22,6 +22,7 @@ struct MacSettingsView: View {
         switch pane {
         case .calendars: MacCalendarsSettingsPane()
         case .sync:      MacSyncSettingsPane()
+        case .notifications: MacNotificationsSettingsPane()
         }
     }
 }

@@ -1,4 +1,3 @@
-#if os(iOS)
 import Foundation
 import UserNotifications
 
@@ -39,4 +38,3 @@ final class TaskNotificationResponder: NSObject, UNUserNotificationCenterDelegat
         await TaskNotificationHandler.handle(actionIdentifier: action, userInfo: info, store: store)
     }
 }
-#endif

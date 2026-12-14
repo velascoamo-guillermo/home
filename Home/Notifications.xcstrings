@@ -324,6 +324,28 @@
           }
         }
       }
+    },
+    "Notify on this Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar en este Mac"
+          }
+        }
+      }
+    },
+    "Your iPhone already shows its notifications on this Mac. Turn this on only if you want the Mac to schedule its own, or you will see each summary twice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone ya muestra sus avisos en este Mac. Actívalo solo si quieres que el Mac programe los suyos; si no, verás cada resumen dos veces."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
