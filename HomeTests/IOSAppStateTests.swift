@@ -11,6 +11,12 @@ import Testing
         #expect(state.store.localURLOverride != nil)
     }
 
+    @Test("the notification responder is wired outside UI tests and absent inside them")
+    func responderWiring() {
+        #expect(IOSAppState(uiTesting: true).notificationResponder == nil)
+        #expect(IOSAppState(uiTesting: false).notificationResponder != nil)
+    }
+
     @Test("registration provides the exact instance it was given")
     func dependencyRegistered() throws {
         var captured: AppDependencyRegistration.Provider?

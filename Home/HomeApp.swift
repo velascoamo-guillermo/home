@@ -23,6 +23,9 @@ struct HomeApp: App {
         #endif
         _app = State(initialValue: state)
         AppDependencyRegistration.register(state.store)
+        #if os(iOS)
+        state.installNotificationHandling()
+        #endif
     }
 
     var body: some Scene {

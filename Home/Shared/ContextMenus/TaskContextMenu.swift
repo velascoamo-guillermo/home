@@ -16,6 +16,17 @@ struct TaskContextMenu: View {
             }
         } label: { Label("Done", systemImage: "checkmark") }
 
+        if let reminders = store.notificationPreferences, reminders.remindersEnabled {
+            let isOn = reminders.isTaskReminderOn(task.id)
+            Button {
+                Task { await reminders.setTaskReminder(task.id, on: !isOn) }
+            } label: {
+                Label {
+                    Text(isOn ? "Stop reminding me" : "Remind me", tableName: "Notifications")
+                } icon: { Image(systemName: isOn ? "bell.slash" : "bell") }
+            }
+        }
+
         Menu {
             snooze(days: 1,  title: "1 day")
             snooze(days: 3,  title: "3 days")

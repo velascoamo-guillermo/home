@@ -25,7 +25,8 @@ final class NotificationScheduler {
         pets: [Pet],
         now: Date = .now,
         calendar: Calendar = .current,
-        settings: NotificationSettings = NotificationSettings()
+        settings: NotificationSettings = NotificationSettings(),
+        taskReminderIDs: Set<UUID> = []
     ) async {
         guard !isDisabled else { return }
         generation += 1
@@ -35,7 +36,8 @@ final class NotificationScheduler {
             await previous?.value
             guard mine == generation else { return }
             await apply(tasks: tasks, appointments: appointments, stockProducts: stockProducts,
-                        pets: pets, now: now, calendar: calendar, settings: settings)
+                        pets: pets, now: now, calendar: calendar, settings: settings,
+                        taskReminderIDs: taskReminderIDs)
         }
         tail = task
         await task.value
@@ -43,12 +45,13 @@ final class NotificationScheduler {
 
     private func apply(
         tasks: [HouseholdTask], appointments: [Appointment], stockProducts: [StockProduct],
-        pets: [Pet], now: Date, calendar: Calendar, settings: NotificationSettings
+        pets: [Pet], now: Date, calendar: Calendar, settings: NotificationSettings,
+        taskReminderIDs: Set<UUID>
     ) async {
         let planned = NotificationPlanner.plan(
             tasks: tasks, appointments: appointments, stockProducts: stockProducts,
             petIDs: Set(pets.lazy.filter { $0.deletedAt == nil }.map(\.id)),
-            now: now, calendar: calendar, settings: settings)
+            now: now, calendar: calendar, settings: settings, taskReminderIDs: taskReminderIDs)
         // Nothing to schedule must never prompt. Removal needs no permission, so stale
         // requests are cleared even when adding is not allowed.
         let canAdd = planned.isEmpty ? true : await ensureAuthorization()

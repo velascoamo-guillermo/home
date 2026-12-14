@@ -12,9 +12,10 @@ final class NotificationPreferences {
         static let digestHour = "notifications.digest.hour"
         static let digestMinute = "notifications.digest.minute"
         static let cardResolved = "notifications.digestCard.resolved"
+        static let taskReminders = "notifications.taskReminders.ids"
     }
 
-    static let storedKeys = [Key.digestEnabled, Key.remindersEnabled, Key.digestHour, Key.digestMinute, Key.cardResolved]
+    static let storedKeys = [Key.digestEnabled, Key.remindersEnabled, Key.digestHour, Key.digestMinute, Key.cardResolved, Key.taskReminders]
 
     private let defaults: UserDefaults
     private let center: any NotificationCenterProviding
@@ -24,6 +25,8 @@ final class NotificationPreferences {
     private(set) var digestHour: Int
     private(set) var digestMinute: Int
     private(set) var authorization: NotificationAuthorization = .authorized
+    /// Tasks this device reminds about. Per device on purpose: no schema change, and each person opts in on their own phone.
+    private(set) var taskReminderIDs: Set<UUID>
     private var isCardResolved: Bool
     private var hasLoadedAuthorization = false
 
@@ -39,6 +42,7 @@ final class NotificationPreferences {
         digestHour = defaults.object(forKey: Key.digestHour) as? Int ?? fallback.digestHour
         digestMinute = defaults.object(forKey: Key.digestMinute) as? Int ?? fallback.digestMinute
         isCardResolved = defaults.bool(forKey: Key.cardResolved)
+        taskReminderIDs = Set((defaults.stringArray(forKey: Key.taskReminders) ?? []).compactMap(UUID.init(uuidString:)))
     }
 
     var settings: NotificationSettings {
@@ -73,6 +77,27 @@ final class NotificationPreferences {
         defaults.set(hour, forKey: Key.digestHour)
         defaults.set(minute, forKey: Key.digestMinute)
         await onChange()
+    }
+
+    func isTaskReminderOn(_ id: UUID) -> Bool { taskReminderIDs.contains(id) }
+
+    func setTaskReminder(_ id: UUID, on: Bool) async {
+        guard taskReminderIDs.contains(id) != on else { return }
+        if on { taskReminderIDs.insert(id) } else { taskReminderIDs.remove(id) }
+        persistTaskReminders()
+        await applyChange(upgrading: on)
+    }
+
+    /// Drops opt-ins for tasks that no longer exist. Does not replan: callers hydrate right before a replan.
+    func pruneTaskReminders(keeping live: Set<UUID>) {
+        let kept = taskReminderIDs.intersection(live)
+        guard kept != taskReminderIDs else { return }
+        taskReminderIDs = kept
+        persistTaskReminders()
+    }
+
+    private func persistTaskReminders() {
+        defaults.set(taskReminderIDs.map(\.uuidString).sorted(), forKey: Key.taskReminders)
     }
 
     func dismissDigestCard() {
