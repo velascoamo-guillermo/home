@@ -32,7 +32,8 @@ import Supabase
 
     @Test func hydratePrunesOptInsForDeletedTasks() async throws {
         let store = await BudgetFixtures.makeStore()
-        let prefs = NotificationPreferences(defaults: defaults(), center: FakeCenter())
+        let d = defaults()
+        let prefs = NotificationPreferences(defaults: d, center: FakeCenter())
         store.notificationPreferences = prefs
         let live = HouseholdTask(title: "Regar", intervalDays: 0, nextDueDate: .now)
         let ghost = UUID()
@@ -41,6 +42,7 @@ import Supabase
         await prefs.setTaskReminder(ghost, on: true)
         try await store.hydrate()
         #expect(prefs.taskReminderIDs == [live.id])
+        #expect(NotificationPreferences(defaults: d, center: FakeCenter()).taskReminderIDs == [live.id])
     }
 
     @Test func deletingATaskRemovesItsOptInAndPendingRequest() async throws {
