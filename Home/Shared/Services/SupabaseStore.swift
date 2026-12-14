@@ -59,6 +59,7 @@ final class SupabaseStore {
     let reachability = Reachability()
     /// Set on iOS only; nil means notifications are off (macOS, #178).
     var notificationScheduler: NotificationScheduler?
+    var notificationPreferences: NotificationPreferences?
 
     init() {
         self.client = SupabaseClient(
@@ -168,7 +169,8 @@ final class SupabaseStore {
     func replanNotifications() async {
         await notificationScheduler?.replan(
             tasks: householdTasks, appointments: appointments,
-            stockProducts: stockProducts, pets: pets)
+            stockProducts: stockProducts, pets: pets,
+            settings: notificationPreferences?.settings ?? NotificationSettings())
     }
 
     func pendingChangeCount() async -> Int {

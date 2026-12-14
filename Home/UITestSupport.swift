@@ -18,6 +18,13 @@ enum UITestSupport {
         defaults.removeObject(forKey: macSettingsPaneKey)
     }
 
+    /// Notification choices live in the standard defaults, so a UI-test launch starts clean unless
+    /// `-uitest.keepNotificationPrefs YES` asks to carry them over (relaunch checks).
+    static func resetNotificationPreferences(isActive: Bool = UITestSupport.isActive, defaults: UserDefaults = .standard) {
+        guard isActive, !defaults.bool(forKey: "uitest.keepNotificationPrefs") else { return }
+        NotificationPreferences.storedKeys.forEach { defaults.removeObject(forKey: $0) }
+    }
+
     static let appearanceKey = "uitest.appearance"
 
     /// Colour scheme forced by the `-uitest.appearance light|dark` launch argument. The Mac app

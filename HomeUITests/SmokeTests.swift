@@ -370,6 +370,22 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(waitForDisappearance(alert, timeout: 10))
     }
 
+    func testDeniedNotificationsShowSettingsDeepLinkRow() throws {
+        let app = launchApp(notificationAuth: "denied")
+        openHubScreen(app, row: "Settings")
+        let row = app.descendants(matching: .any)["notificationsDeniedRow"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        XCTAssertTrue(app.switches["digestToggle"].exists)
+    }
+
+    func testAuthorizedNotificationsHideSettingsDeepLinkRow() throws {
+        let app = launchApp(notificationAuth: "authorized")
+        openHubScreen(app, row: "Settings")
+        XCTAssertTrue(app.switches["digestToggle"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.descendants(matching: .any)["notificationsDeniedRow"].exists)
+    }
+
     func testCalendarsSettingsListsFixtureCalendar() throws {
         let app = launchApp()
         openHubScreen(app, row: "Settings")

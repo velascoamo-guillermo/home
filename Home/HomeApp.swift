@@ -33,6 +33,7 @@ struct HomeApp: App {
             ContentView()
                 .environment(app.store)
                 .environment(app.calendarFeed)
+                .environment(app.notificationPreferences)
         }
         #endif
     }

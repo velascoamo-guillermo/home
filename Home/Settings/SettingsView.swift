@@ -15,6 +15,10 @@ struct SettingsView: View {
                 )
             }
 
+            #if os(iOS)
+            NotificationsSettingsSection()
+            #endif
+
             Section("Agenda") {
                 NavigationLink {
                     CalendarsSettingsView()
@@ -34,5 +38,6 @@ struct SettingsView: View {
         SettingsView()
             .environment(ThemeStore())
             .environment(CalendarFeed(source: FakeCalendarSource.uiTestFixture()))
+            .environment(NotificationPreferences(center: UITestNotificationCenter()))
     }
 }

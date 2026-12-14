@@ -1,8 +1,11 @@
 import XCTest
 
-func launchApp(appearance: String? = nil) -> XCUIApplication {
+func launchApp(appearance: String? = nil, notificationAuth: String? = nil) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments = ["--uitesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    if let notificationAuth {
+        app.launchArguments += ["-uitest.notificationAuth", notificationAuth]
+    }
     #if os(macOS)
     // AppKit reads a bare `--uitesting` as a file to open, so a launch with no restorable
     // windows gets an open-documents event and SwiftUI never creates the default window.

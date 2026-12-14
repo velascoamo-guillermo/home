@@ -168,10 +168,24 @@ import Foundation
         #expect(plan(tasks: t, appts: a, now: now) == plan(tasks: t, appts: a, now: now))
     }
 
-    @Test func disabledSettingsPlanNothing() {
-        let off = NotificationSettings(isEnabled: false)
+    @Test func bothSwitchesOffPlanNothing() {
+        let off = NotificationSettings(isEnabled: false, remindersEnabled: false)
         #expect(plan(tasks: [task(due: d(2026, 9, 17))], appts: [appt(d(2026, 9, 20, 9))],
                      now: now, settings: off).isEmpty)
+    }
+
+    @Test func digestOffKeepsAppointmentReminders() {
+        let result = plan(tasks: [task(due: d(2026, 9, 17))], appts: [appt(d(2026, 9, 20, 9))],
+                          now: now, settings: NotificationSettings(isEnabled: false))
+        #expect(result.filter { $0.id.hasPrefix("digest.") }.isEmpty)
+        #expect(result.filter { $0.id.hasPrefix("appt.") }.count == 1)
+    }
+
+    @Test func remindersOffKeepsDigests() {
+        let result = plan(tasks: [task(due: d(2026, 9, 17))], appts: [appt(d(2026, 9, 20, 9))],
+                          now: now, settings: NotificationSettings(remindersEnabled: false))
+        #expect(result.filter { $0.id.hasPrefix("appt.") }.isEmpty)
+        #expect(!result.filter { $0.id.hasPrefix("digest.") }.isEmpty)
     }
 
     @Test func planNeverExceedsSixtyAndDropsFurthestFirst() {
