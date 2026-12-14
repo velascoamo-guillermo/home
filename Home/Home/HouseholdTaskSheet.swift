@@ -74,7 +74,7 @@ struct HouseholdTaskSheet: View {
                     )
                 }
 
-                if reminders != nil {
+                if reminders?.remindersEnabled == true {
                     Section {
                         Toggle(isOn: $remindMe) {
                             Label { Text("Remind me", tableName: "Notifications") } icon: { Image(systemName: "bell") }

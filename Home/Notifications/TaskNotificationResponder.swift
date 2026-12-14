@@ -32,7 +32,7 @@ final class TaskNotificationResponder: NSObject, UNUserNotificationCenterDelegat
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        [.banner, .list, .sound]
     }
 
     @MainActor private func handle(action: String, info: [String: String]) async -> Bool {

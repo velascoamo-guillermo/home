@@ -22,6 +22,8 @@ import UserNotifications
         } catch {
             // Nothing to show from a background action; the next foreground sync reconciles.
         }
+        // No scene is connected for a Lock Screen action, so nothing else replans before the process suspends.
+        await store.replanNotifications()
         await TaskIntentActions.finish(store: store)
         return true
     }

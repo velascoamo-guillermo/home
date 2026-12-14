@@ -9,7 +9,7 @@ final class IOSAppState {
     let calendarFeed: CalendarFeed
     let notificationPreferences: NotificationPreferences
     /// `UNUserNotificationCenter.delegate` is weak, so this keeps the responder alive. Nil in UI tests.
-    private let notificationResponder: TaskNotificationResponder?
+    let notificationResponder: TaskNotificationResponder?
 
     init(uiTesting: Bool = UITestSupport.isActive) {
         if uiTesting {
