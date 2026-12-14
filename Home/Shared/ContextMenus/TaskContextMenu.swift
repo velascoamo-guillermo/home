@@ -16,7 +16,7 @@ struct TaskContextMenu: View {
             }
         } label: { Label("Done", systemImage: "checkmark") }
 
-        if let reminders = store.notificationPreferences, reminders.remindersEnabled {
+        if let reminders = store.notificationPreferences, reminders.canOptInTasks {
             let isOn = reminders.isTaskReminderOn(task.id)
             Button {
                 Task { await reminders.setTaskReminder(task.id, on: !isOn) }

@@ -115,6 +115,39 @@ final class MacSmokeTests: XCTestCase {
         XCTAssertTrue(waitForTitle(settings, "Sync", timeout: 10))
     }
 
+    func testNotificationsPaneIsOffByDefaultAndShowsOptionsWhenOn() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 15))
+        app.typeKey(",", modifierFlags: .command)
+        let settings = settingsWindow(app)
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.toolbars.buttons["Notifications"].click()
+        XCTAssertTrue(waitForTitle(settings, "Notifications", timeout: 10))
+        let master = settings.descendants(matching: .any)["macNotificationsToggle"]
+        XCTAssertTrue(master.waitForExistence(timeout: 10))
+        XCTAssertEqual(String(describing: master.value ?? ""), "0")
+        XCTAssertTrue(settings.staticTexts["macNotificationsFooter"].exists)
+        XCTAssertFalse(settings.descendants(matching: .any)["digestToggle"].exists)
+        attachScreenshot(of: settings, named: "settings-notifications-off")
+        master.click()
+        XCTAssertTrue(settings.descendants(matching: .any)["digestToggle"].waitForExistence(timeout: 10))
+        XCTAssertTrue(settings.descendants(matching: .any)["remindersToggle"].exists)
+        attachScreenshot(of: settings, named: "settings-notifications-on")
+    }
+
+    func testTaskContextMenuHidesReminderWhileMacNotificationsAreOff() throws {
+        let app = launchApp()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 15))
+        app.typeKey("2", modifierFlags: .command)
+        let row = app.staticTexts["Fixture Water Plants"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.rightClick()
+        XCTAssertTrue(app.menuItems["Done"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.menuItems["Remind me"].exists)
+        XCTAssertFalse(app.menuItems["Stop reminding me"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+    }
+
     func testSettingsRestoresLastPaneWithinSession() throws {
         // Cross-launch restore is deliberately defeated: UI-test mode resets the stored pane at
         // launch (UITestSupport.resetMacSettingsPane) so every test starts on Calendars.

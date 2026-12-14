@@ -13,13 +13,17 @@ final class NotificationPreferences {
         static let digestMinute = "notifications.digest.minute"
         static let cardResolved = "notifications.digestCard.resolved"
         static let taskReminders = "notifications.taskReminders.ids"
+        static let master = "notifications.master.enabled"
     }
 
-    static let storedKeys = [Key.digestEnabled, Key.remindersEnabled, Key.digestHour, Key.digestMinute, Key.cardResolved, Key.taskReminders]
+    static let storedKeys = [Key.digestEnabled, Key.remindersEnabled, Key.digestHour, Key.digestMinute, Key.cardResolved, Key.taskReminders, Key.master]
 
     private let defaults: UserDefaults
     private let center: any NotificationCenterProviding
 
+    /// Device-wide switch above the digest and reminder choices. Off on the Mac by default: macOS already
+    /// mirrors the iPhone's notifications, so scheduling here too would show each one twice.
+    private(set) var masterEnabled: Bool
     private(set) var digestEnabled: Bool
     private(set) var remindersEnabled: Bool
     private(set) var digestHour: Int
@@ -33,10 +37,12 @@ final class NotificationPreferences {
     /// Called after every change so the owner can replan.
     @ObservationIgnored var onChange: @MainActor () async -> Void = {}
 
-    init(defaults: UserDefaults = .standard, center: any NotificationCenterProviding = SystemNotificationCenter()) {
+    init(defaults: UserDefaults = .standard, center: any NotificationCenterProviding = SystemNotificationCenter(),
+         masterDefault: Bool = true) {
         let fallback = NotificationSettings()
         self.defaults = defaults
         self.center = center
+        masterEnabled = defaults.object(forKey: Key.master) as? Bool ?? masterDefault
         digestEnabled = defaults.object(forKey: Key.digestEnabled) as? Bool ?? fallback.isEnabled
         remindersEnabled = defaults.object(forKey: Key.remindersEnabled) as? Bool ?? fallback.remindersEnabled
         digestHour = defaults.object(forKey: Key.digestHour) as? Int ?? fallback.digestHour
@@ -50,6 +56,18 @@ final class NotificationPreferences {
                              digestHour: digestHour, digestMinute: digestMinute)
     }
 
+    /// What the scheduler plans from: everything off while the master switch is off, so pending requests are cleared.
+    var activeSettings: NotificationSettings {
+        masterEnabled ? settings : NotificationSettings(isEnabled: false, remindersEnabled: false,
+                                                        digestHour: digestHour, digestMinute: digestMinute)
+    }
+
+    /// Whether per-task reminder entry points should show: the master switch is off on the Mac by default, and a
+    /// toggle there would otherwise ask for permission and then schedule nothing.
+    var canOptInTasks: Bool { masterEnabled && remindersEnabled }
+
+    var activeTaskReminderIDs: Set<UUID> { masterEnabled ? taskReminderIDs : [] }
+
     var showsDigestCard: Bool {
         hasLoadedAuthorization && !isCardResolved && (authorization == .notDetermined || authorization == .provisional)
     }
@@ -57,6 +75,12 @@ final class NotificationPreferences {
     func refreshAuthorization() async {
         authorization = await center.authorizationStatus()
         hasLoadedAuthorization = true
+    }
+
+    func setMasterEnabled(_ on: Bool) async {
+        masterEnabled = on
+        defaults.set(on, forKey: Key.master)
+        await applyChange(upgrading: on)
     }
 
     func setDigestEnabled(_ on: Bool) async {
@@ -114,7 +138,7 @@ final class NotificationPreferences {
     /// full alert grant; denied stays denied and the Settings row points at system Settings.
     private func applyChange(upgrading: Bool) async {
         await refreshAuthorization()
-        if upgrading, authorization == .provisional || authorization == .notDetermined {
+        if upgrading, masterEnabled, authorization == .provisional || authorization == .notDetermined {
             _ = await center.requestAuthorization()
             await refreshAuthorization()
         }

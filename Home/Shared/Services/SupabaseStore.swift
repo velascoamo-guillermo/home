@@ -57,7 +57,7 @@ final class SupabaseStore {
     private(set) var isHydrated = false
     var isObservingReconnect: Bool { reconnectTask != nil }
     let reachability = Reachability()
-    /// Set on iOS only; nil means notifications are off (macOS, #178).
+    /// Nil means notifications are off (UI tests).
     var notificationScheduler: NotificationScheduler?
     var notificationPreferences: NotificationPreferences?
 
@@ -170,8 +170,8 @@ final class SupabaseStore {
         await notificationScheduler?.replan(
             tasks: householdTasks, appointments: appointments,
             stockProducts: stockProducts, pets: pets,
-            settings: notificationPreferences?.settings ?? NotificationSettings(),
-            taskReminderIDs: notificationPreferences?.taskReminderIDs ?? [])
+            settings: notificationPreferences?.activeSettings ?? NotificationSettings(),
+            taskReminderIDs: notificationPreferences?.activeTaskReminderIDs ?? [])
     }
 
     func pendingChangeCount() async -> Int {

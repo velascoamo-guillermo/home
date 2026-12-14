@@ -204,6 +204,20 @@
         }
       }
     },
+    "Notifications pane title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Avisos" } }
+      }
+    },
+    "Turn them on in System Settings to get the daily summary and appointment reminders.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn them on in System Settings to get the daily summary and appointment reminders." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actívalos en Ajustes del Sistema para recibir el resumen diario y los recordatorios de citas." } }
+      }
+    },
     "Turn them on in Settings to get the daily summary and appointment reminders.": {
       "extractionState": "manual",
       "localizations": {
@@ -321,6 +335,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avisa en este dispositivo el día de la tarea, a la hora del resumen diario."
+          }
+        }
+      }
+    },
+    "Notify on this Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisar en este Mac"
+          }
+        }
+      }
+    },
+    "Your iPhone already shows its notifications on this Mac. Turn this on only if you want the Mac to schedule its own, or you will see each summary twice.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone ya muestra sus avisos en este Mac. Actívalo solo si quieres que el Mac programe los suyos; si no, verás cada resumen dos veces."
           }
         }
       }

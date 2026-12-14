@@ -196,6 +196,7 @@
 		78ACA3F801C062409D06CB51 /* AgendaHeaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E13F7E360AAF01E8010ED1 /* AgendaHeaderTests.swift */; };
 		79E4F7E14E36B67C63897EC6 /* SidebarItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EBA55A7665385CAFE45A38F /* SidebarItem.swift */; };
 		7A4A9B0D2496C28BADC6A1E5 /* MacSyncSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0165D5113F71D170D85AB10F /* MacSyncSettingsPane.swift */; };
+		CED02EEA3182BF7D75CB2DCC /* MacNotificationsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA60EAF955981B64DEFE9E3 /* MacNotificationsSettingsPane.swift */; };
 		7A53B1FAEAA7880E9C7D5FBE /* CalendarFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28F9C24E7C55F51A3B65ACC1 /* CalendarFeed.swift */; };
 		7B3F134A6198452D02FFBF45 /* ShoppingListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E48459EB4143A86114B4178 /* ShoppingListTests.swift */; };
 		7C7CCD960027BCAF28D3A337 /* MarkMissingNeededTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 313ED34AF2EC1B726847EFD1 /* MarkMissingNeededTests.swift */; };
@@ -263,6 +264,7 @@
 		A78540864613C847D8B08F4F /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B57087804CA6CD766184BD2C /* AppShortcuts.xcstrings */; };
 		A7D29E35BFFF018DC98968C6 /* MacRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30BFC86DA5CE4BA10F7D52C /* MacRootView.swift */; };
 		A897528DF6DD0CE113911EF5 /* TaskReminderOptInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B8287700F6B8B5623EB24F8 /* TaskReminderOptInTests.swift */; };
+		0795C82E54009A7EEB2F65D4 /* MacNotificationsMasterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2BF08D9569A22D7582DD3C /* MacNotificationsMasterTests.swift */; };
 		A8F544EFA521FD351A8AD4D4 /* AppShortcutsCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F681E3F0723AFF22A8F37A38 /* AppShortcutsCatalogTests.swift */; };
 		A91542CED3A0AC1B8CFA9CF6 /* BudgetValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E197B5FF8F8828F27D25ECD /* BudgetValidation.swift */; };
 		AA11BB22CC33DD44EE55FF66 /* VetTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB22CC33DD44EE55FF01 /* VetTabView.swift */; };
@@ -489,6 +491,7 @@
 		00942EB6083001B5C216901C /* CalendarReminderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CalendarReminderTests.swift; sourceTree = "<group>"; };
 		00E03087947CE9D2101D1F62 /* PredefinedSectionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PredefinedSectionTests.swift; sourceTree = "<group>"; };
 		0165D5113F71D170D85AB10F /* MacSyncSettingsPane.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacSyncSettingsPane.swift; sourceTree = "<group>"; };
+		5CA60EAF955981B64DEFE9E3 /* MacNotificationsSettingsPane.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacNotificationsSettingsPane.swift; sourceTree = "<group>"; };
 		0176F83F508F251BE69ABE77 /* MacCalendarsSettingsPane.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacCalendarsSettingsPane.swift; sourceTree = "<group>"; };
 		01DF7B507B612B5DB7B90508 /* ReadShoppingListIntentTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReadShoppingListIntentTests.swift; sourceTree = "<group>"; };
 		01FAB3EADD463A749A657595 /* AgendaItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgendaItem.swift; sourceTree = "<group>"; };
@@ -602,6 +605,7 @@
 		4ADFBED36B453FF1538799BD /* PetFileImportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PetFileImportTests.swift; sourceTree = "<group>"; };
 		4B521DB3D46104685DFE5300 /* ShoppingSessionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingSessionTests.swift; sourceTree = "<group>"; };
 		4B8287700F6B8B5623EB24F8 /* TaskReminderOptInTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TaskReminderOptInTests.swift; sourceTree = "<group>"; };
+		5C2BF08D9569A22D7582DD3C /* MacNotificationsMasterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MacNotificationsMasterTests.swift; sourceTree = "<group>"; };
 		4BB6A1454C2051193FFDD611 /* FinishShoppingActionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FinishShoppingActionTests.swift; sourceTree = "<group>"; };
 		4BC266D20EE763F4BD4B1CEA /* Intents.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; path = Intents.xcstrings; sourceTree = "<group>"; };
 		4D003ED8AB04AC628EFA36A8 /* FocusedValues+MacWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "FocusedValues+MacWindow.swift"; sourceTree = "<group>"; };
@@ -1349,6 +1353,7 @@
 				FDBC07756700EA9235551709 /* MacSettingsView.swift */,
 				0176F83F508F251BE69ABE77 /* MacCalendarsSettingsPane.swift */,
 				0165D5113F71D170D85AB10F /* MacSyncSettingsPane.swift */,
+				5CA60EAF955981B64DEFE9E3 /* MacNotificationsSettingsPane.swift */,
 			);
 			name = Settings;
 			path = Settings;
@@ -1527,6 +1532,7 @@
 				91A790982839D6264F9714E5 /* NotificationPreferencesTests.swift */,
 				08F6CCF0352CE695D0221398 /* TaskReminderPlannerTests.swift */,
 				4B8287700F6B8B5623EB24F8 /* TaskReminderOptInTests.swift */,
+				5C2BF08D9569A22D7582DD3C /* MacNotificationsMasterTests.swift */,
 				E1430BF995634109528DB819 /* TaskNotificationHandlerTests.swift */,
 			);
 			name = Notifications;
@@ -2338,6 +2344,7 @@
 				CE4641D970C74661014042A5 /* MacSettingsView.swift in Sources */,
 				65226867380D1E0257BD5B66 /* MacCalendarsSettingsPane.swift in Sources */,
 				7A4A9B0D2496C28BADC6A1E5 /* MacSyncSettingsPane.swift in Sources */,
+				CED02EEA3182BF7D75CB2DCC /* MacNotificationsSettingsPane.swift in Sources */,
 				F4C0837A1D85A0DB00CF8799 /* MacSearchResultsView.swift in Sources */,
 				EBA43B122E6773D7FDBD0C24 /* MacHelpView.swift in Sources */,
 				B1EBD3E5EFA26B598E18F53E /* SupabaseStore+Restore.swift in Sources */,
@@ -2574,6 +2581,7 @@
 				F58A16E02BB6A199F09D202B /* NotificationPreferencesTests.swift in Sources */,
 				9E81931B11925CD394123120 /* TaskReminderPlannerTests.swift in Sources */,
 				A897528DF6DD0CE113911EF5 /* TaskReminderOptInTests.swift in Sources */,
+				0795C82E54009A7EEB2F65D4 /* MacNotificationsMasterTests.swift in Sources */,
 				2E31E10956C4582394A8DAF1 /* TaskNotificationHandlerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
