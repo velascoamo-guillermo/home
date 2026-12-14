@@ -30,12 +30,14 @@ struct AgendaView: View {
                     WeekStripView(selectedDay: $selectedDay, today: today) { date in
                         AgendaBuilder.dotCount(day: date, today: today, calendar: calendar, input: input)
                     }
+                    #if os(iOS)
                     if notificationPrefs.showsDigestCard {
                         DigestPromptCard(
                             onAccept: { Task { await notificationPrefs.acceptDigestCard() } },
                             onDismiss: { notificationPrefs.dismissDigestCard() }
                         )
                     }
+                    #endif
                     if feed.showsBanner {
                         CalendarAccessBanner(
                             state: feed.accessState,
