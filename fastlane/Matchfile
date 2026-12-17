@@ -1,4 +1,4 @@
-git_url "https://github.com/velascoamo-guillermo/home-ios-certificates.git"
+git_url "https://github.com/velascoamo-guillermo/ios-certificates.git"
 storage_mode "git"
 type "appstore"
 app_identifier ["com.guillermovelasco.managedhome", "com.guillermovelasco.managedhome.HomeWidget"]
